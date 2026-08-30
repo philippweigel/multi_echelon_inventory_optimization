@@ -1,0 +1,11 @@
+MANDT;WERKS;NAME1;ORT01;LAND1;ZZWERKSTYP
+800;1000;NordBev Konzentratwerk Hamburg;Hamburg;DE;CENTRAL
+800;2000;NordBev Abfuellwerk Bremen;Bremen;DE;BOTTLING
+800;2001;NordBev Abfuellwerk Leipzig;Leipzig;DE;BOTTLING
+800;2002;NordBev Bottling Rotterdam;Rotterdam;NL;BOTTLING
+800;2003;NordBev Bottling Wien;Wien;AT;BOTTLING
+800;3000;NordBev DC Nord;Hannover;DE;DC
+800;3001;NordBev DC West;Köln;DE;DC
+800;3002;NordBev DC Sued;München;DE;DC
+800;3003;NordBev DC Benelux;Utrecht;NL;DC
+800;3004;NordBev DC Oesterreich;Graz;AT;DC

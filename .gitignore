@@ -216,3 +216,26 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project data
+#   data/raw/       IS committed -- it is the synthetic SAP extract the whole
+#                   case study rests on, and it is small (~1.9 MB).
+#   data/interim/   is NOT committed -- fully reproducible from data/raw by
+#                   running `python run_pipeline.py`, and includes the ground
+#                   truth file that the extract layer must not be able to see.
+data/interim/
+#   data/processed/ IS committed: it is what the Power BI report and the
+#   Streamlit app read, and a cloned repo has to open without running anything.
+
+# Power BI working copies. The report itself is committed; the recovery copies
+# left over from the failed programmatic edit are local scratch, not artefacts.
+power_bi_file/*.BACKUP.pbix
+power_bi_file/*.BROKEN.pbix
+power_bi_file/*.prefix.pbix
+power_bi_file/*.tmp
+
+# Pre-project exercise scripts, kept locally. These predate the pipeline and
+# work through the safety-stock arithmetic by hand; main.py at the repo root
+# would otherwise read as the entry point, which is run_pipeline.py.
+/main.py
+/uebung_1.py

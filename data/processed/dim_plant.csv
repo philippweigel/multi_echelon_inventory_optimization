@@ -1,0 +1,11 @@
+﻿plant_key;werks;plant_name;city;country;echelon;echelon_order;echelon_label;serves_customers
+1;1000;NordBev Konzentratwerk Hamburg;Hamburg;DE;CENTRAL;1;Concentrate works;False
+2;2000;NordBev Abfuellwerk Bremen;Bremen;DE;BOTTLING;2;Bottling plant;False
+3;2001;NordBev Abfuellwerk Leipzig;Leipzig;DE;BOTTLING;2;Bottling plant;False
+4;2002;NordBev Bottling Rotterdam;Rotterdam;NL;BOTTLING;2;Bottling plant;False
+5;2003;NordBev Bottling Wien;Wien;AT;BOTTLING;2;Bottling plant;False
+6;3000;NordBev DC Nord;Hannover;DE;DC;3;Regional DC;True
+7;3001;NordBev DC West;Köln;DE;DC;3;Regional DC;True
+8;3002;NordBev DC Sued;München;DE;DC;3;Regional DC;True
+9;3003;NordBev DC Benelux;Utrecht;NL;DC;3;Regional DC;True
+10;3004;NordBev DC Oesterreich;Graz;AT;DC;3;Regional DC;True

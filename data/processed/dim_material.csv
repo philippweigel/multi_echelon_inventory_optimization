@@ -1,0 +1,61 @@
+﻿material_key;matnr;mtart;meins;matkl;name_de;name_en;material_kind;material_kind_label;matnr_sap
+1;10000017;ROH;ST;VERP-PRF;PET-Preform 0,33L;PET preform 0.33L;PKG;Packaging;000000000010000017
+2;10000034;ROH;ST;VERP-PRF;PET-Preform 0,5L;PET preform 0.5L;PKG;Packaging;000000000010000034
+3;10000051;ROH;ST;VERP-PRF;PET-Preform 1,0L;PET preform 1.0L;PKG;Packaging;000000000010000051
+4;10000068;ROH;ST;VERP-PRF;PET-Preform 1,5L;PET preform 1.5L;PKG;Packaging;000000000010000068
+5;10000085;ROH;ST;VERP-CLS;Verschluss 28mm Standard;Closure 28mm standard;PKG;Packaging;000000000010000085
+6;10000102;ROH;ST;VERP-CLS;Verschluss 28mm Leicht;Closure 28mm lightweight;PKG;Packaging;000000000010000102
+7;10000119;ROH;ST;VERP-CLS;Verschluss 38mm Sport;Closure 38mm sport;PKG;Packaging;000000000010000119
+8;10000136;ROH;ST;VERP-CLS;Aluminium-Schraubverschluss;Aluminium screw cap;PKG;Packaging;000000000010000136
+9;10000153;ROH;ST;VERP-LBL;Etikett Cola-Sortiment;Label cola range;PKG;Packaging;000000000010000153
+10;10000170;ROH;ST;VERP-LBL;Etikett Wasser-Sortiment;Label water range;PKG;Packaging;000000000010000170
+11;10000187;ROH;ST;VERP-LBL;Etikett Saft-Sortiment;Label juice range;PKG;Packaging;000000000010000187
+12;10000204;ROH;ST;VERP-LBL;Etikett Energy-Sortiment;Label energy range;PKG;Packaging;000000000010000204
+13;10000221;ROH;ST;VERP-LBL;Etikett Eistee-Sortiment;Label iced tea range;PKG;Packaging;000000000010000221
+14;10000238;ROH;ST;VERP-LBL;Etikett Mixer-Sortiment;Label mixer range;PKG;Packaging;000000000010000238
+15;10000255;ROH;ST;VERP-SEK;Schrumpffolie;Shrink film;PKG;Packaging;000000000010000255
+16;10000272;ROH;ST;VERP-SEK;Tray 12er;Tray 12-pack;PKG;Packaging;000000000010000272
+17;10000289;ROH;ST;VERP-SEK;Tray 24er;Tray 24-pack;PKG;Packaging;000000000010000289
+18;10000306;ROH;ST;VERP-SEK;Karton 6er;Carton 6-pack;PKG;Packaging;000000000010000306
+19;10000323;ROH;ST;VERP-SEK;Tragegriff 12er;Carry handle 12-pack;PKG;Packaging;000000000010000323
+20;10000340;ROH;ST;VERP-SEK;Palettenzwischenlage;Pallet interlayer;PKG;Packaging;000000000010000340
+21;20000013;HALB;L;KONZ-COLA;Konzentrat Cola Classic;Concentrate Cola Classic;CONC;Concentrate;000000000020000013
+22;20000026;HALB;L;KONZ-COLA;Konzentrat Cola Zero;Concentrate Cola Zero;CONC;Concentrate;000000000020000026
+23;20000039;HALB;L;KONZ-SOFT;Konzentrat Orangen-Limonade;Concentrate Orange Soda;CONC;Concentrate;000000000020000039
+24;20000052;HALB;L;KONZ-SOFT;Konzentrat Zitronen-Limonade;Concentrate Lemon Soda;CONC;Concentrate;000000000020000052
+25;20000065;HALB;L;KONZ-JUICE;Konzentrat Apfelschorle;Concentrate Apple Spritzer;CONC;Concentrate;000000000020000065
+26;20000078;HALB;L;KONZ-WATER;Konzentrat Mineralwasser Classic;Concentrate Sparkling Water;CONC;Concentrate;000000000020000078
+27;20000091;HALB;L;KONZ-WATER;Konzentrat Mineralwasser Medium;Concentrate Medium Water;CONC;Concentrate;000000000020000091
+28;20000104;HALB;L;KONZ-WATER;Konzentrat Mineralwasser Still;Concentrate Still Water;CONC;Concentrate;000000000020000104
+29;20000117;HALB;L;KONZ-ENERGY;Konzentrat Energy Original;Concentrate Energy Original;CONC;Concentrate;000000000020000117
+30;20000130;HALB;L;KONZ-ENERGY;Konzentrat Energy Zero;Concentrate Energy Zero;CONC;Concentrate;000000000020000130
+31;20000143;HALB;L;KONZ-TEA;Konzentrat Eistee Pfirsich;Concentrate Iced Tea Peach;CONC;Concentrate;000000000020000143
+32;20000156;HALB;L;KONZ-TEA;Konzentrat Eistee Zitrone;Concentrate Iced Tea Lemon;CONC;Concentrate;000000000020000156
+33;20000169;HALB;L;KONZ-MIXER;Konzentrat Ginger Ale;Concentrate Ginger Ale;CONC;Concentrate;000000000020000169
+34;20000182;HALB;L;KONZ-MIXER;Konzentrat Tonic Water;Concentrate Tonic Water;CONC;Concentrate;000000000020000182
+35;20000195;HALB;L;KONZ-MIXER;Konzentrat Bitter Lemon;Concentrate Bitter Lemon;CONC;Concentrate;000000000020000195
+36;20000208;HALB;L;KONZ-JUICE;Konzentrat Multivitamin-Saft;Concentrate Multivitamin Juice;CONC;Concentrate;000000000020000208
+37;20000221;HALB;L;KONZ-JUICE;Konzentrat Kirsch-Nektar;Concentrate Cherry Nectar;CONC;Concentrate;000000000020000221
+38;20000234;HALB;L;KONZ-SOFT;Konzentrat Rhabarber-Limo;Concentrate Rhubarb Soda;CONC;Concentrate;000000000020000234
+39;20000247;HALB;L;KONZ-SPORT;Konzentrat Sport Isotonic;Concentrate Sport Isotonic;CONC;Concentrate;000000000020000247
+40;20000260;HALB;L;KONZ-SEASONAL;Konzentrat Winterpunsch alkoholfrei;Concentrate Winter Punch;CONC;Concentrate;000000000020000260
+41;30000013;FERT;KAR;GETR-COLA;Cola Classic 1L 12er Träger;Cola Classic 1L 12-pack;FG;Finished beverage;000000000030000013
+42;30000026;FERT;KAR;GETR-COLA;Cola Zero 1L 12er Träger;Cola Zero 1L 12-pack;FG;Finished beverage;000000000030000026
+43;30000039;FERT;KAR;GETR-SOFT;Orangen-Limonade 1L 12er Träger;Orange Soda 1L 12-pack;FG;Finished beverage;000000000030000039
+44;30000052;FERT;KAR;GETR-SOFT;Zitronen-Limonade 1L 12er Träger;Lemon Soda 1L 12-pack;FG;Finished beverage;000000000030000052
+45;30000065;FERT;KAR;GETR-JUICE;Apfelschorle 1L 12er Träger;Apple Spritzer 1L 12-pack;FG;Finished beverage;000000000030000065
+46;30000078;FERT;KAR;GETR-WATER;Mineralwasser Classic 1L 12er Träger;Sparkling Water 1L 12-pack;FG;Finished beverage;000000000030000078
+47;30000091;FERT;KAR;GETR-WATER;Mineralwasser Medium 1L 12er Träger;Medium Water 1L 12-pack;FG;Finished beverage;000000000030000091
+48;30000104;FERT;KAR;GETR-WATER;Mineralwasser Still 1,5L 6er Träger;Still Water 1,5L 6-pack;FG;Finished beverage;000000000030000104
+49;30000117;FERT;KAR;GETR-ENERGY;Energy Original 0,33L 24er Träger;Energy Original 0,33L 24-pack;FG;Finished beverage;000000000030000117
+50;30000130;FERT;KAR;GETR-ENERGY;Energy Zero 0,33L 24er Träger;Energy Zero 0,33L 24-pack;FG;Finished beverage;000000000030000130
+51;30000143;FERT;KAR;GETR-TEA;Eistee Pfirsich 1,5L 6er Träger;Iced Tea Peach 1,5L 6-pack;FG;Finished beverage;000000000030000143
+52;30000156;FERT;KAR;GETR-TEA;Eistee Zitrone 1,5L 6er Träger;Iced Tea Lemon 1,5L 6-pack;FG;Finished beverage;000000000030000156
+53;30000169;FERT;KAR;GETR-MIXER;Ginger Ale 0,5L 24er Träger;Ginger Ale 0,5L 24-pack;FG;Finished beverage;000000000030000169
+54;30000182;FERT;KAR;GETR-MIXER;Tonic Water 0,5L 24er Träger;Tonic Water 0,5L 24-pack;FG;Finished beverage;000000000030000182
+55;30000195;FERT;KAR;GETR-MIXER;Bitter Lemon 0,5L 24er Träger;Bitter Lemon 0,5L 24-pack;FG;Finished beverage;000000000030000195
+56;30000208;FERT;KAR;GETR-JUICE;Multivitamin-Saft 1L 12er Träger;Multivitamin Juice 1L 12-pack;FG;Finished beverage;000000000030000208
+57;30000221;FERT;KAR;GETR-JUICE;Kirsch-Nektar 1L 12er Träger;Cherry Nectar 1L 12-pack;FG;Finished beverage;000000000030000221
+58;30000234;FERT;KAR;GETR-SOFT;Rhabarber-Limo 0,5L 24er Träger;Rhubarb Soda 0,5L 24-pack;FG;Finished beverage;000000000030000234
+59;30000247;FERT;KAR;GETR-SPORT;Sport Isotonic 0,5L 24er Träger;Sport Isotonic 0,5L 24-pack;FG;Finished beverage;000000000030000247
+60;30000260;FERT;KAR;GETR-SEASONAL;Winterpunsch alkoholfrei 1L 6er Träger;Winter Punch 1L 6-pack;FG;Finished beverage;000000000030000260

@@ -1,0 +1,9 @@
+﻿policy_key;policy_code;policy_label;policy_family;policy_order;policy_description;is_current_state;is_recommended;scenario_label;scenario_order;scenario_change;is_headline
+1;AS_MAINTAINED;As maintained today;Current state;10;The safety stocks sitting in MARC-EISBE right now.;True;False;Today;1;Every location planned on its own, by hand.;True
+2;TEXTBOOK_SQRT;Textbook formula;Single echelon;20;z x sigma x sqrt(lead time + review), one flat service level everywhere.;False;False;Textbook formula;4;The standard formula, on the inputs already in the system.;False
+3;TEXTBOOK_LT_VAR;Textbook + lead-time variance;Single echelon;30;As above, with the lead-time variability measured from purchasing documents.;False;False;Textbook + lead-time variance;5;Adds the supplier unreliability nobody records.;False
+4;MEASURED_SIGMA;Measured variability;Single echelon;40;Variability measured over each node's real protection interval, not scaled by a square root.;False;False;Single-echelon, done properly;2;Measured inputs -- still one location at a time.;True
+5;JUDGEMENT_PROFILE;Upstream lowered by judgement;Single echelon;50;"Customer target held; bottling to 95% and the concentrate works to 90% by hand.";False;False;Upstream lowered by hand;6;What an experienced planner would try next.;False
+6;DC_BUFFERED;Buffer at the customer only;Placement;60;The entire demand buffer at the DCs, no safety stock upstream.;False;True;Network placement;3;The network decides where the buffer sits.;True
+7;GSM_ORDER_SIGMA;Guaranteed service, order stream;Multi echelon;70;Service times optimised across the network using the demand each stage sees today.;False;False;Guaranteed service (order stream);7;The textbook multi-echelon method.;False
+8;GSM_POOLED_SIGMA;Guaranteed service, pooled demand;Multi echelon;80;As above, using end-customer demand aggregated through the network.;False;False;Guaranteed service (pooled);8;The textbook method with demand information shared.;False

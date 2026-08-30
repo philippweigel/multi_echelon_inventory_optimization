@@ -1,0 +1,120 @@
+{
+  "name": "NordBev",
+
+  "dataColors": [
+    "#0C6C6D", "#A95D18", "#2F9092", "#7A7A4E",
+    "#98301F", "#4C7A85", "#C08A3E", "#5B6E74"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#0F1A1E",
+  "tableAccent": "#0C6C6D",
+  "good": "#0C6C6D",
+  "neutral": "#7A7A4E",
+  "bad": "#98301F",
+
+  "textClasses": {
+    "callout": { "fontFace": "Segoe UI Semibold", "fontSize": 54, "color": "#0F1A1E" },
+    "title":   { "fontFace": "Segoe UI Semibold", "fontSize": 20, "color": "#0F1A1E" },
+    "header":  { "fontFace": "Segoe UI Semibold", "fontSize": 16, "color": "#0F1A1E" },
+    "label":   { "fontFace": "Segoe UI",          "fontSize": 14, "color": "#47585F" }
+  },
+
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [{ "show": true, "color": { "solid": { "color": "#FFFFFF" } } }],
+        "border":     [{ "show": true, "color": { "solid": { "color": "#CCD7DA" } }, "radius": 0 }],
+        "dropShadow": [{ "show": false }],
+
+        "title": [{
+          "show": true,
+          "fontSize": 20,
+          "fontColor": { "solid": { "color": "#0F1A1E" } },
+          "alignment": "left"
+        }],
+        "categoryAxis": [{
+          "fontSize": 14,
+          "titleFontSize": 14,
+          "labelColor": { "solid": { "color": "#47585F" } },
+          "titleColor": { "solid": { "color": "#6D7D84" } },
+          "gridlineShow": false
+        }],
+        "valueAxis": [{
+          "fontSize": 14,
+          "titleFontSize": 14,
+          "labelColor": { "solid": { "color": "#47585F" } },
+          "titleColor": { "solid": { "color": "#6D7D84" } },
+          "gridlineColor": { "solid": { "color": "#E2E8EA" } },
+          "gridlineThickness": 1
+        }],
+        "legend": [{
+          "fontSize": 14,
+          "labelColor": { "solid": { "color": "#47585F" } },
+          "position": "Top",
+          "showTitle": false
+        }],
+        "labels": [{
+          "fontSize": 13,
+          "color": { "solid": { "color": "#0F1A1E" } }
+        }]
+      }
+    },
+
+    "tableEx": {
+      "*": {
+        "grid": [{ "rowPadding": 6, "outlineWeight": 1, "gridVertical": false }],
+        "columnHeaders": [{
+          "fontSize": 14,
+          "fontColor": { "solid": { "color": "#6D7D84" } },
+          "backColor": { "solid": { "color": "#FFFFFF" } },
+          "autoSizeColumnWidth": false
+        }],
+        "values": [{
+          "fontSize": 13,
+          "fontColorPrimary": { "solid": { "color": "#0F1A1E" } },
+          "backColorPrimary": { "solid": { "color": "#FFFFFF" } },
+          "backColorSecondary": { "solid": { "color": "#F6F8F8" } }
+        }],
+        "total": [{ "fontSize": 13, "fontColor": { "solid": { "color": "#0F1A1E" } } }]
+      }
+    },
+
+    "pivotTable": {
+      "*": {
+        "columnHeaders": [{ "fontSize": 14, "fontColor": { "solid": { "color": "#6D7D84" } } }],
+        "rowHeaders":    [{ "fontSize": 13, "fontColor": { "solid": { "color": "#0F1A1E" } } }],
+        "values":        [{ "fontSize": 13 }],
+        "subTotals":     [{ "fontSize": 13 }],
+        "total":         [{ "fontSize": 13, "fontColor": { "solid": { "color": "#0F1A1E" } } }]
+      }
+    },
+
+    "slicer": {
+      "*": {
+        "header": [{ "fontSize": 14, "fontColor": { "solid": { "color": "#6D7D84" } } }],
+        "items":  [{ "fontSize": 14, "fontColor": { "solid": { "color": "#0F1A1E" } } }]
+      }
+    },
+
+    "card": {
+      "*": {
+        "labels":         [{ "fontSize": 54, "color": { "solid": { "color": "#0F1A1E" } } }],
+        "categoryLabels": [{ "fontSize": 15, "color": { "solid": { "color": "#6D7D84" } } }]
+      }
+    },
+
+    "multiRowCard": {
+      "*": {
+        "dataLabels":     [{ "fontSize": 40 }],
+        "categoryLabels": [{ "fontSize": 15 }]
+      }
+    },
+
+    "textbox": {
+      "*": {
+        "background": [{ "show": false }],
+        "border":     [{ "show": false }]
+      }
+    }
+  }
+}

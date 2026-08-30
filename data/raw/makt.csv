@@ -1,0 +1,121 @@
+MANDT;MATNR;SPRAS;MAKTX
+800;30000013;D;Cola Classic 1L 12er Träger
+800;30000013;E;Cola Classic 1L 12-pack
+800;20000013;D;Konzentrat Cola Classic
+800;20000013;E;Concentrate Cola Classic
+800;30000026;D;Cola Zero 1L 12er Träger
+800;30000026;E;Cola Zero 1L 12-pack
+800;20000026;D;Konzentrat Cola Zero
+800;20000026;E;Concentrate Cola Zero
+800;30000039;D;Orangen-Limonade 1L 12er Träger
+800;30000039;E;Orange Soda 1L 12-pack
+800;20000039;D;Konzentrat Orangen-Limonade
+800;20000039;E;Concentrate Orange Soda
+800;30000052;D;Zitronen-Limonade 1L 12er Träger
+800;30000052;E;Lemon Soda 1L 12-pack
+800;20000052;D;Konzentrat Zitronen-Limonade
+800;20000052;E;Concentrate Lemon Soda
+800;30000065;D;Apfelschorle 1L 12er Träger
+800;30000065;E;Apple Spritzer 1L 12-pack
+800;20000065;D;Konzentrat Apfelschorle
+800;20000065;E;Concentrate Apple Spritzer
+800;30000078;D;Mineralwasser Classic 1L 12er Träger
+800;30000078;E;Sparkling Water 1L 12-pack
+800;20000078;D;Konzentrat Mineralwasser Classic
+800;20000078;E;Concentrate Sparkling Water
+800;30000091;D;Mineralwasser Medium 1L 12er Träger
+800;30000091;E;Medium Water 1L 12-pack
+800;20000091;D;Konzentrat Mineralwasser Medium
+800;20000091;E;Concentrate Medium Water
+800;30000104;D;Mineralwasser Still 1,5L 6er Träger
+800;30000104;E;Still Water 1,5L 6-pack
+800;20000104;D;Konzentrat Mineralwasser Still
+800;20000104;E;Concentrate Still Water
+800;30000117;D;Energy Original 0,33L 24er Träger
+800;30000117;E;Energy Original 0,33L 24-pack
+800;20000117;D;Konzentrat Energy Original
+800;20000117;E;Concentrate Energy Original
+800;30000130;D;Energy Zero 0,33L 24er Träger
+800;30000130;E;Energy Zero 0,33L 24-pack
+800;20000130;D;Konzentrat Energy Zero
+800;20000130;E;Concentrate Energy Zero
+800;30000143;D;Eistee Pfirsich 1,5L 6er Träger
+800;30000143;E;Iced Tea Peach 1,5L 6-pack
+800;20000143;D;Konzentrat Eistee Pfirsich
+800;20000143;E;Concentrate Iced Tea Peach
+800;30000156;D;Eistee Zitrone 1,5L 6er Träger
+800;30000156;E;Iced Tea Lemon 1,5L 6-pack
+800;20000156;D;Konzentrat Eistee Zitrone
+800;20000156;E;Concentrate Iced Tea Lemon
+800;30000169;D;Ginger Ale 0,5L 24er Träger
+800;30000169;E;Ginger Ale 0,5L 24-pack
+800;20000169;D;Konzentrat Ginger Ale
+800;20000169;E;Concentrate Ginger Ale
+800;30000182;D;Tonic Water 0,5L 24er Träger
+800;30000182;E;Tonic Water 0,5L 24-pack
+800;20000182;D;Konzentrat Tonic Water
+800;20000182;E;Concentrate Tonic Water
+800;30000195;D;Bitter Lemon 0,5L 24er Träger
+800;30000195;E;Bitter Lemon 0,5L 24-pack
+800;20000195;D;Konzentrat Bitter Lemon
+800;20000195;E;Concentrate Bitter Lemon
+800;30000208;D;Multivitamin-Saft 1L 12er Träger
+800;30000208;E;Multivitamin Juice 1L 12-pack
+800;20000208;D;Konzentrat Multivitamin-Saft
+800;20000208;E;Concentrate Multivitamin Juice
+800;30000221;D;Kirsch-Nektar 1L 12er Träger
+800;30000221;E;Cherry Nectar 1L 12-pack
+800;20000221;D;Konzentrat Kirsch-Nektar
+800;20000221;E;Concentrate Cherry Nectar
+800;30000234;D;Rhabarber-Limo 0,5L 24er Träger
+800;30000234;E;Rhubarb Soda 0,5L 24-pack
+800;20000234;D;Konzentrat Rhabarber-Limo
+800;20000234;E;Concentrate Rhubarb Soda
+800;30000247;D;Sport Isotonic 0,5L 24er Träger
+800;30000247;E;Sport Isotonic 0,5L 24-pack
+800;20000247;D;Konzentrat Sport Isotonic
+800;20000247;E;Concentrate Sport Isotonic
+800;30000260;D;Winterpunsch alkoholfrei 1L 6er Träger
+800;30000260;E;Winter Punch 1L 6-pack
+800;20000260;D;Konzentrat Winterpunsch alkoholfrei
+800;20000260;E;Concentrate Winter Punch
+800;10000017;D;PET-Preform 0,33L
+800;10000017;E;PET preform 0.33L
+800;10000034;D;PET-Preform 0,5L
+800;10000034;E;PET preform 0.5L
+800;10000051;D;PET-Preform 1,0L
+800;10000051;E;PET preform 1.0L
+800;10000068;D;PET-Preform 1,5L
+800;10000068;E;PET preform 1.5L
+800;10000085;D;Verschluss 28mm Standard
+800;10000085;E;Closure 28mm standard
+800;10000102;D;Verschluss 28mm Leicht
+800;10000102;E;Closure 28mm lightweight
+800;10000119;D;Verschluss 38mm Sport
+800;10000119;E;Closure 38mm sport
+800;10000136;D;Aluminium-Schraubverschluss
+800;10000136;E;Aluminium screw cap
+800;10000153;D;Etikett Cola-Sortiment
+800;10000153;E;Label cola range
+800;10000170;D;Etikett Wasser-Sortiment
+800;10000170;E;Label water range
+800;10000187;D;Etikett Saft-Sortiment
+800;10000187;E;Label juice range
+800;10000204;D;Etikett Energy-Sortiment
+800;10000204;E;Label energy range
+800;10000221;D;Etikett Eistee-Sortiment
+800;10000221;E;Label iced tea range
+800;10000238;D;Etikett Mixer-Sortiment
+800;10000238;E;Label mixer range
+800;10000255;D;Schrumpffolie
+800;10000255;E;Shrink film
+800;10000272;D;Tray 12er
+800;10000272;E;Tray 12-pack
+800;10000289;D;Tray 24er
+800;10000289;E;Tray 24-pack
+800;10000306;D;Karton 6er
+800;10000306;E;Carton 6-pack
+800;10000323;D;Tragegriff 12er
+800;10000323;E;Carry handle 12-pack
+800;10000340;D;Palettenzwischenlage
+800;10000340;E;Pallet interlayer

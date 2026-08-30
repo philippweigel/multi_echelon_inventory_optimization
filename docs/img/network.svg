@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400"
+     font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img"
+     aria-label="One concentrate works supplies four bottling plants, which supply five regional distribution centres serving retail and wholesale customers.">
+
+  <rect x="0" y="0" width="960" height="400" fill="#FFFFFF"/>
+
+  <!-- column headings -->
+  <g font-size="11" font-weight="600" letter-spacing="1.6" fill="#6D7D84">
+    <text x="26" y="26">SUPPLIERS</text>
+    <text x="166" y="26">CONCENTRATE</text>
+    <text x="392" y="26">BOTTLING</text>
+    <text x="638" y="26">DISTRIBUTION</text>
+    <text x="826" y="26">DEMAND</text>
+  </g>
+
+  <!-- external supply -->
+  <rect x="26" y="168" width="94" height="56" rx="3" fill="none" stroke="#A9BCC1"
+        stroke-width="1" stroke-dasharray="4 3"/>
+  <g font-size="11.5" fill="#6D7D84" text-anchor="middle">
+    <text x="73" y="192">raw</text>
+    <text x="73" y="207">materials</text>
+  </g>
+  <path d="M120 196 H166" stroke="#A9BCC1" stroke-width="1.4" fill="none"/>
+  <text x="143" y="188" font-size="10.5" fill="#6D7D84" text-anchor="middle">21–35 d</text>
+
+  <!-- concentrate works -->
+  <rect x="166" y="156" width="150" height="80" rx="3" fill="#FFFFFF" stroke="#0C6C6D" stroke-width="2"/>
+  <text x="182" y="182" font-size="12.5" font-weight="600" fill="#0F1A1E">Konzentratwerk</text>
+  <text x="182" y="199" font-size="10.5" fill="#6D7D84">plant 1000 · Hamburg</text>
+  <text x="182" y="215" font-size="10.5" fill="#6D7D84">20 stocking points</text>
+  <text x="182" y="232" font-size="15" font-weight="700" fill="#0C6C6D">9.3%</text>
+  <text x="224" y="232" font-size="10" fill="#6D7D84">a year to hold</text>
+
+  <!-- works to bottling -->
+  <g stroke="#A9BCC1" stroke-width="1.4" fill="none">
+    <path d="M316 196 C 350 196, 356 88,  392 88"/>
+    <path d="M316 196 C 350 196, 356 152, 392 152"/>
+    <path d="M316 196 C 350 196, 356 216, 392 216"/>
+    <path d="M316 196 C 350 196, 356 280, 392 280"/>
+  </g>
+  <text x="354" y="312" font-size="10.5" fill="#6D7D84" text-anchor="middle">2–5 d transit</text>
+
+  <!-- bottling plants -->
+  <g fill="#FFFFFF" stroke="#2F9092" stroke-width="2">
+    <rect x="392" y="62"  width="134" height="52" rx="3"/>
+    <rect x="392" y="126" width="134" height="52" rx="3"/>
+    <rect x="392" y="190" width="134" height="52" rx="3"/>
+    <rect x="392" y="254" width="134" height="52" rx="3"/>
+  </g>
+  <g font-size="12.5" font-weight="600" fill="#0F1A1E">
+    <text x="406" y="84">Bremen</text>
+    <text x="406" y="148">Leipzig</text>
+    <text x="406" y="212">Rotterdam</text>
+    <text x="406" y="276">Wien</text>
+  </g>
+  <g font-size="10.5" fill="#6D7D84">
+    <text x="406" y="100">plant 2000</text>
+    <text x="406" y="164">plant 2001</text>
+    <text x="406" y="228">plant 2002</text>
+    <text x="406" y="292">plant 2003</text>
+  </g>
+  <text x="392" y="338" font-size="15" font-weight="700" fill="#7A7A4E">9.5% / 32.3%</text>
+  <text x="392" y="354" font-size="10" fill="#6D7D84">concentrate / finished goods</text>
+
+  <!-- bottling to DCs -->
+  <g stroke="#A9BCC1" stroke-width="1.4" fill="none">
+    <path d="M526 88  C 566 88,  600 68,  638 68"/>
+    <path d="M526 88  C 566 88,  600 126, 638 126"/>
+    <path d="M526 152 C 566 152, 600 184, 638 184"/>
+    <path d="M526 216 C 566 216, 600 242, 638 242"/>
+    <path d="M526 280 C 566 280, 600 300, 638 300"/>
+  </g>
+  <text x="582" y="338" font-size="10.5" fill="#6D7D84" text-anchor="middle">1–4 d transit</text>
+
+  <!-- distribution centres -->
+  <g fill="#FFFFFF" stroke="#A95D18" stroke-width="2">
+    <rect x="638" y="48"  width="128" height="44" rx="3"/>
+    <rect x="638" y="106" width="128" height="44" rx="3"/>
+    <rect x="638" y="164" width="128" height="44" rx="3"/>
+    <rect x="638" y="222" width="128" height="44" rx="3"/>
+    <rect x="638" y="280" width="128" height="44" rx="3"/>
+  </g>
+  <g font-size="12.5" font-weight="600" fill="#0F1A1E">
+    <text x="651" y="68">Hannover</text>
+    <text x="651" y="126">Köln</text>
+    <text x="651" y="184">München</text>
+    <text x="651" y="242">Utrecht</text>
+    <text x="651" y="300">Graz</text>
+  </g>
+  <g font-size="10.5" fill="#6D7D84">
+    <text x="651" y="83">DC 3000</text>
+    <text x="651" y="141">DC 3001</text>
+    <text x="651" y="199">DC 3002</text>
+    <text x="651" y="257">DC 3003</text>
+    <text x="651" y="315">DC 3004</text>
+  </g>
+  <text x="638" y="354" font-size="15" font-weight="700" fill="#A95D18">41.2% a year to hold</text>
+
+  <!-- to customers -->
+  <g stroke="#A9BCC1" stroke-width="1.4" fill="none">
+    <path d="M766 68  H 826"/>
+    <path d="M766 126 H 826"/>
+    <path d="M766 184 H 826"/>
+    <path d="M766 242 H 826"/>
+    <path d="M766 300 H 826"/>
+  </g>
+  <rect x="826" y="140" width="94" height="88" rx="3" fill="none" stroke="#A9BCC1"
+        stroke-width="1" stroke-dasharray="4 3"/>
+  <g font-size="11.5" fill="#6D7D84" text-anchor="middle">
+    <text x="873" y="176">retail &amp;</text>
+    <text x="873" y="191">wholesale</text>
+  </g>
+  <text x="873" y="212" font-size="11.5" font-weight="600" fill="#A95D18" text-anchor="middle">99% promise</text>
+
+  <!-- legend -->
+  <g font-size="10" fill="#6D7D84">
+    <rect x="26" y="366" width="20" height="7" fill="#0C6C6D"/>
+    <text x="52" y="374">cheap to hold</text>
+    <rect x="140" y="366" width="20" height="7" fill="#7A7A4E"/>
+    <text x="166" y="374">mixed</text>
+    <rect x="222" y="366" width="20" height="7" fill="#A95D18"/>
+    <text x="248" y="374">dear to hold — colour shows the annual cost of holding a euro of stock at that stage</text>
+  </g>
+</svg>
