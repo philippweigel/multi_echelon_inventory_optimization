@@ -46,13 +46,6 @@ ECHELON_LABEL = {
     cfg.ECHELON_DC: "Regional DCs",
 }
 
-# Extending the shipped curve far enough to show the ceiling is flat, not
-# merely flattening. The star schema stops at 2.2x, which is where the
-# equal-service comparisons live; the argument here needs the tail.
-CEILING_MULTIPLIERS = (1.0, 2.2, 3.0, 5.0, 8.0, 12.0)
-CEILING_CACHE = cfg.DATA_INTERIM / "service_ceiling.parquet"
-
-
 def _style() -> None:
     plt.rcParams.update({
         "font.family": "sans-serif",
@@ -145,48 +138,6 @@ def figure_buffers(policy: pd.DataFrame, node: pd.DataFrame,
 
 
 # ------------------------------------------------------- 2. the ceiling -----
-
-
-def _ceiling_curve() -> pd.DataFrame:
-    """Simulate the as-is policy far past the point where it stops responding."""
-    if CEILING_CACHE.exists():
-        return pd.read_parquet(CEILING_CACHE)
-
-    try:
-        from . import meio_gsm as gsm, simulate as sim
-    except ImportError:
-        import meio_gsm as gsm, simulate as sim
-
-    read = lambda n: pd.read_parquet(cfg.DATA_INTERIM / f"{n}.parquet")  # noqa: E731
-    material_plant, demand_stats = read("material_plant"), read("demand_stats")
-    stages = gsm.build_stages(material_plant, read("plants"), read("purchase_orders"),
-                              read("bom"), demand_stats)
-    gsm.attach_demand(stages, read("demand_daily"))
-
-    review = {f"{r.matnr}@{r.werks}": int(r.review_days) for r in demand_stats.itertuples()}
-    lot_size = {f"{r.matnr}@{r.werks}": float(r.bstrf) if pd.notna(r.bstrf) else 0.0
-                for r in material_plant.itertuples()}
-    policies = sim.build_policies(stages, read("baseline_policy"),
-                                  read("meio_policy"), review)
-    dc_keys = [k for k, s in stages.items() if s.echelon == cfg.ECHELON_DC]
-
-    rng = np.random.default_rng(cfg.RANDOM_SEED)
-    demand = sim.bootstrap_demand(read("demand_daily"), dc_keys, rng)
-    lead_times = sim.draw_lead_times(stages, list(stages), rng)
-
-    as_is = next(p for p in policies if p.name == "AS_MAINTAINED")
-    rows = []
-    print("  simulating the as-is policy past its ceiling ...")
-    for m in CEILING_MULTIPLIERS:
-        variant = as_is if m == 1.0 else sim.scaled_policy(as_is, stages, review, m)
-        r = sim.simulate_policy(variant, stages, review, lot_size,
-                                dc_keys, demand, lead_times)
-        rows.append({"safety_multiplier": m,
-                     "fill_rate": float(r.fill_rate.mean()),
-                     "inventory_eur": float(r.on_hand_value.mean())})
-    curve = pd.DataFrame(rows)
-    curve.to_parquet(CEILING_CACHE, index=False)
-    return curve
 
 
 def figure_ceiling(curve: pd.DataFrame) -> None:
@@ -316,7 +267,8 @@ def main() -> None:
     dim_policy = pd.read_parquet(cfg.DATA_PROCESSED / "dim_policy.parquet")
 
     figure_buffers(policy, node, dim_policy)
-    figure_ceiling(_ceiling_curve())
+    figure_ceiling(pd.read_parquet(
+        cfg.DATA_PROCESSED / "fact_service_ceiling.parquet"))
     figure_value_density(node)
 
     print("Done. The network schematic is hand-authored and not rebuilt here.")

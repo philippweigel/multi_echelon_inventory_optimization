@@ -207,6 +207,33 @@ Three deliberate choices worth naming:
 
 ---
 
+## Try it yourself
+
+A scenario explorer, so you can test whether the conclusion survives your own
+assumptions rather than taking these on trust:
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+Drag the upstream service level from 99% down to 50% and watch €3.8M fall out
+while the customer fill rate moves by hundredths of a point. Replace the pallet
+storage rates with your warehouse's real ones and see whether the placement
+argument still holds. Uncheck the coverage-gap fix and watch the service ceiling
+appear.
+
+One honest limitation is built into the face of it: **the euros are recomputed
+live, the fill rates are not.** Measuring service takes 64 replications of 365
+days — minutes, not milliseconds — so the app interpolates between simulated
+points and says so, and clamps rather than extrapolating beyond them. An assumed
+service level and an achieved one are different things.
+
+The arithmetic lives in [`src/scenario.py`](src/scenario.py), tested against the
+pipeline's own output so the app cannot quietly drift away from the study it
+illustrates.
+
+---
+
 ## The report
 
 The pipeline ends in a five-page Power BI report built on the star schema in
@@ -231,11 +258,12 @@ The report file and its theme are in
 
 ```bash
 python -m venv .venv && .venv/Scripts/activate     # Windows
-pip install -r requirements.txt
+pip install -r requirements-dev.txt   # requirements.txt alone is the runtime set
 
 python run_pipeline.py             # the whole thing, ~4 minutes
-python -m pytest tests -q          # 211 tests
+python -m pytest tests -q          # the test suite
 python -m src.make_figures         # regenerate the charts above
+streamlit run app/streamlit_app.py # the scenario explorer
 ```
 
 Everything is seeded and deterministic: the same commands reproduce every figure
@@ -265,6 +293,8 @@ is beaten.
 |---|---|
 | `src/config.py` | the modelled world: network, portfolio, lead times, costs, policy |
 | `src/make_figures.py` | the charts in this README, drawn from the pipeline output |
+| `src/scenario.py` | live scenario recomputation behind the Streamlit app |
+| `app/streamlit_app.py` | the scenario explorer |
 | `data/raw/` | the synthetic SAP extract (committed) |
 | `data/interim/` | cleaned tables (generated; not committed) |
 | `data/processed/` | the star schema and the worklist (committed — the report reads these) |

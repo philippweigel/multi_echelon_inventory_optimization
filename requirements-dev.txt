@@ -1,0 +1,7 @@
+# Everything in the runtime set, plus what is needed to develop, test and
+# re-run the notebooks. Not installed by the Streamlit deploy.
+-r requirements.txt
+
+jupyterlab>=4.0
+ipykernel>=6.29
+pytest>=8.0

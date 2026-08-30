@@ -1,0 +1,125 @@
+"""The Streamlit app, executed rather than merely imported.
+
+`test_scenario.py` proves the arithmetic. These tests prove the page actually
+runs it: a chart encoding that references a column which no longer exists, or a
+metric formatted from a key that was renamed, raises at render time and nowhere
+else. Streamlit's own harness runs the script end to end without a browser.
+
+The interesting assertions are the last two. They check that moving one slider
+reproduces the study's central trade-off, and that the app never claims to have
+simulated something it did not.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+pytest.importorskip("streamlit", reason="app dependencies are optional")
+
+from streamlit.testing.v1 import AppTest  # noqa: E402
+
+from src import config as cfg  # noqa: E402
+
+APP = str(cfg.PROJECT_ROOT / "app" / "streamlit_app.py")
+TIMEOUT = 180
+
+
+def _run():
+    return AppTest.from_file(APP, default_timeout=TIMEOUT).run()
+
+
+def _metrics(app) -> dict[str, str]:
+    return {m.label: m.value for m in app.metric}
+
+
+@pytest.fixture(scope="module")
+def app():
+    return _run()
+
+
+def test_the_page_renders(app):
+    assert not app.exception, [e.value for e in app.exception]
+    assert [t.label for t in app.tabs] == [
+        "Scenario", "What money can't buy", "What is MEIO?"]
+
+
+def test_the_ceiling_is_reported_to_the_digit_that_makes_the_point(app):
+    """99.4% would be unremarkable. 99.4079%, unchanged at 5x, 8x and 12x, is
+    the whole finding, so the app has to show enough decimals to carry it."""
+    assert _metrics(app)["The ceiling"] == "99.4079%"
+
+
+def test_moving_one_slider_reproduces_the_studys_trade_off():
+    """The point of building this at all.
+
+    At an upstream target of 50% the network holds far less and misses a
+    noticeable share of *internal* promises. At 99% it holds much more and
+    misses almost none. The customer sees essentially the same service either
+    way -- which is the argument, made by dragging one control.
+    """
+    lean = _run()
+    lean_capital = lean.metric[1].value          # "Your scenario"
+    lean_late = _metrics(lean)["Internal delivery promises missed"]
+    lean_fill = _metrics(lean)["Simulated fill rate"]
+
+    protected = _run()
+    protected.sidebar.slider[1].set_value(0.99).run()
+    assert not protected.exception, [e.value for e in protected.exception]
+    protected_late = _metrics(protected)["Internal delivery promises missed"]
+    protected_fill = _metrics(protected)["Simulated fill rate"]
+
+    def millions(text: str) -> float:
+        return float(text.replace("€", "").replace("M", "").replace(",", ""))
+
+    assert millions(lean_capital) < millions(protected.metric[1].value)
+    assert float(lean_late.rstrip("%")) > float(protected_late.rstrip("%")) + 5
+    # The customer barely notices, which is the entire point.
+    assert abs(float(lean_fill.rstrip("%"))
+               - float(protected_fill.rstrip("%"))) < 0.1
+
+
+def test_the_app_never_implies_it_simulated_what_it_did_not():
+    """Euros are recomputed live; fill rates cannot be.
+
+    At an upstream level that was actually simulated the app says so. At one
+    between simulated points it must say that it interpolated -- otherwise a
+    visitor reasonably reads a live-looking number as a live result, which is
+    exactly the confusion the study exists to avoid.
+    """
+    exact = _run()
+    captions = " ".join(c.value for c in exact.caption)
+    assert "simulated directly" in captions
+
+    between = _run()
+    between.sidebar.slider[1].set_value(0.73).run()
+    assert not between.exception, [e.value for e in between.exception]
+    captions = " ".join(c.value for c in between.caption)
+    assert "Interpolated between simulated points" in captions
+    assert "fill rates are not" in captions
+
+
+def test_leaving_the_coverage_gap_open_is_flagged_not_rewarded():
+    """Unticking the fix makes the network *cheaper*, which is a trap.
+
+    A scenario tool that showed only the euros would present today's worst
+    data-quality defect as a saving. The app has to say what it costs.
+    """
+    app = _run()
+    app.sidebar.checkbox[0].set_value(False).run()
+    assert not app.exception, [e.value for e in app.exception]
+
+    errors = " ".join(e.value for e in app.error)
+    assert "coverage gap is left open" in errors
+    assert "service ceiling" in errors
+
+
+def test_analytic_and_simulated_figures_are_reconciled_on_the_page(app):
+    """The app shows EUR 9.87M held today; the case study headlines EUR 10.62M.
+
+    Both are right -- one is a closed form, the other a simulation -- but a
+    visitor comparing them deserves to be told why they differ rather than
+    left to assume one of them is wrong.
+    """
+    captions = " ".join(c.value for c in app.caption)
+    assert "analytic" in captions.lower()
+    assert "10.62" in captions and "9.87" in captions

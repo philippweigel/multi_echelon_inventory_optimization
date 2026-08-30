@@ -249,7 +249,7 @@ weaken or reverse if:
 
 ```bash
 python run_pipeline.py     # every figure above, from scratch
-python -m pytest tests -q  # 211 tests, including the ones that assert these limits
+python -m pytest tests -q  # 228 tests, including the ones that assert these limits
 ```
 
 Several limitations in this document are asserted by tests, so they cannot be

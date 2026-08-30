@@ -191,6 +191,33 @@ to placement alone.
 Grain: **upstream service level.** The customer commitment held fixed while the
 upstream target is swept from 99% down to 50% — no upstream safety stock at all.
 
+Also the table the Streamlit app reads for fill rates. The app recomputes euros
+live but cannot recompute service, so it interpolates between these eight
+simulated points and clamps rather than extrapolating beyond them.
+
+### `fact_service_ceiling` — 6 rows
+
+Grain: **safety-stock multiplier, as-is policy only.** Today's maintained safety
+stock scaled to 1×, 2.2×, 3×, 5×, 8× and 12×, and simulated at each.
+
+Separate from `fact_service_curve` because it answers a different question and
+needs a different range. The curve stops at 2.2×, which is where the
+equal-service comparisons live; this table runs out to roughly €80M, far past
+anything a business would consider, in order to establish that the fill rate
+**stops** rather than merely flattens — 99.4079% at 5×, 8× and 12×, identical to
+seven digits.
+
+Only the as-is policy is swept. The other policies have no coverage gap, so
+there is no ceiling to demonstrate.
+
+| Column | Notes |
+|---|---|
+| `policy` | always `AS_MAINTAINED`; kept so the grain is self-describing |
+| `safety_multiplier` | what today's safety stock is multiplied by |
+| `fill_rate` | simulated customer fill rate |
+| `inventory_eur` | average on-hand value across replications |
+| `holding_cost_eur_year` | what holding that costs |
+
 ---
 
 ## `export_eisbe_recommendation` — 226 rows

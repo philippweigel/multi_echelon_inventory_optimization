@@ -1,0 +1,11 @@
+# Same palette as the Power BI theme and the printed case study, so the three
+# artefacts read as one piece of work rather than three.
+[theme]
+primaryColor = "#0C6C6D"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F2F5F5"
+textColor = "#0F1A1E"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false

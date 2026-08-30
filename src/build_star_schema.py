@@ -13,7 +13,8 @@ The model:
                ├── fact_policy          (what each policy prescribes)
     dim_node ──┼── fact_simulation      (what each policy delivered)
                ├── fact_service_curve   (the cost of service, per policy)
-               └── fact_upstream_sweep  (what upstream protection is worth)
+               ├── fact_upstream_sweep  (what upstream protection is worth)
+               └── fact_service_ceiling (what money cannot buy)
 
 `dim_node` is the workhorse. Inventory questions are nearly always asked about a
 material *at a location* -- "how much cola do we hold in Köln" -- so the
@@ -449,6 +450,7 @@ def run_star_schema() -> dict[str, pd.DataFrame]:
     per_node = read("simulation_per_node")
     frontier = read("simulation_frontier")
     sweep = read("upstream_sweep")
+    ceiling = read("service_ceiling")
 
     costed = attach_to_nodes(material_plant, materials, plants)
 
@@ -471,6 +473,7 @@ def run_star_schema() -> dict[str, pd.DataFrame]:
         "fact_simulation": build_fact_simulation(per_node, dim_node, dim_policy),
         "fact_service_curve": build_fact_service_curve(frontier, dim_policy),
         "fact_upstream_sweep": sweep.reset_index(drop=True),
+        "fact_service_ceiling": ceiling.reset_index(drop=True),
     }
 
     print("Building the EISBE worklist ...")

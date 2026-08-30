@@ -378,12 +378,24 @@ rather than all six modelled policies. The theme lives in
 A deployed, clickable link is worth a lot in an Upwork portfolio item, because
 a PBIX is not something a prospect can open. Scope kept deliberately small:
 
-- **Tab 1 — What is MEIO:** the §2 explainer, so a cold visitor is oriented.
-- **Tab 2 — Scenario:** sliders for target service level per echelon, holding
-  cost rate, and lead-time reduction on a chosen link. Re-runs the GSM optimizer
-  live (it is fast — DP over ~10 nodes) and shows updated € impact and the
-  before/after network chart.
-- **Tab 3 — Results:** the simulation validation chart, precomputed.
+- **Tab 1 — Scenario:** sliders for the customer commitment, the upstream
+  service level, storage cost per pallet by echelon, and lot size. Recomputes
+  safety stock, cycle stock and holding cost analytically over 226 rows — about
+  a millisecond, so a slider can drive it — and shows where the buffer sits.
+- **Tab 2 — What money can't buy:** the service ceiling, with a toggle for the
+  36 blank records.
+- **Tab 3 — What is MEIO:** the §2 explainer, so a cold visitor is oriented.
+
+*Changed from the original plan.* This section first proposed re-running the
+GSM optimiser live as the centrepiece. Milestone 5 then measured that optimiser
+losing to a simpler policy by 23%, so building the interactive tool around it
+would have put the study's weakest method at the front. The sliders now explore
+what the study actually found instead.
+
+Fill rates are **not** recomputed: measuring service takes 64 replications of
+365 days. The app interpolates between simulated points, clamps rather than
+extrapolating, and says so on screen. Confusing an assumed service level with an
+achieved one is the failure this whole project is built to avoid.
 
 Deployed free on Streamlit Community Cloud, linked from the README, the LinkedIn
 post and the Upwork portfolio item. It reuses `meio_gsm.py` and the star-schema
@@ -455,8 +467,8 @@ when the README and case study are ready. Nothing goes public half-finished.
 | 5 | ✅ **done** — Simulation validation | `simulate.py`, notebook 05, 14 more tests | 1–1.5 d |
 | 6 | ✅ **done** — Star schema + EISBE worklist | `build_star_schema.py`, `docs/star_schema.md`, 24 more tests | 0.5 d |
 | 7 | ✅ **done** — Power BI report | `power_bi_file/*.pbix`, six corrections applied, theme scaled | 1–1.5 d |
-| 8 | 🔨 **in progress** — Explainer + README case study + printable study → **make repo public** | `docs/what_is_meio_en.md`, `docs/assumptions_and_limitations.md`, `docs/case_study.html`, `src/make_figures.py`, `README.md` | 1–1.5 d |
-| 9 | Streamlit scenario tool, deployed | `app/`, public URL | 1–1.5 d |
+| 8 | ✅ **done** — Explainer + README case study + printable study → **repo public** | `docs/what_is_meio_en.md`, `docs/assumptions_and_limitations.md`, `docs/case_study.html`, `src/make_figures.py`, `README.md` | 1–1.5 d |
+| 9 | 🔨 **in progress** — Streamlit scenario tool | `app/streamlit_app.py`, `src/scenario.py`, deploy pending | 1–1.5 d |
 
 **Total ≈ 9–12 focused days.** Milestones 1–6 and 9 are mine to build; 7 is best
 done by you (it is your skill, and the PBIX should look like your work); 8 we do

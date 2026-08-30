@@ -539,6 +539,45 @@ def upstream_service_sweep(stages, review, lot_size, dc_keys, demand, lead_times
 # ---------------------------------------------------------------------------
 
 
+CEILING_MULTIPLIERS = (1.0, 2.2, 3.0, 5.0, 8.0, 12.0)
+
+
+def service_ceiling_sweep(stages, review, lot_size, dc_keys, demand, lead_times,
+                          policies) -> pd.DataFrame:
+    """Scale the as-is safety stock far past saturation and watch it stop.
+
+    `SAFETY_MULTIPLIERS` stops at 2.2x, which is where the equal-service
+    comparisons live. That range shows the curve bending but not what it does
+    afterwards, and the difference matters: a curve that flattens gradually
+    invites "so buy a bit more", while one that stops dead does not.
+
+    36 of the 226 records carry no safety stock at all. Scaling multiplies zero
+    by a constant, so those records never gain protection however much is spent
+    elsewhere -- and they cap the network. Twelve times today's safety stock is
+    roughly EUR 80M and buys the same fill rate as five times.
+
+    Only the as-is policy is swept. The other policies have no coverage gap, so
+    there is nothing to demonstrate.
+    """
+    as_is = next(p for p in policies if p.name == "AS_MAINTAINED")
+    rows = []
+    for multiplier in CEILING_MULTIPLIERS:
+        variant = (as_is if multiplier == 1.0
+                   else scaled_policy(as_is, stages, review, multiplier))
+        m = simulate_policy(variant, stages, review, lot_size, dc_keys,
+                            demand, lead_times)
+        rows.append({
+            "policy": as_is.name,
+            "safety_multiplier": multiplier,
+            "fill_rate": float(m.fill_rate.mean()),
+            "inventory_eur": float(m.on_hand_value.mean()),
+            "holding_cost_eur_year": float(m.holding_cost.mean()),
+        })
+        print(f"  {multiplier:>5.1f}x  fill {rows[-1]['fill_rate']:.4%}  "
+              f"EUR {rows[-1]['inventory_eur']:>12,.0f}")
+    return pd.DataFrame(rows)
+
+
 def run_simulation() -> dict[str, pd.DataFrame]:
     interim = cfg.DATA_INTERIM
     read = lambda n: pd.read_parquet(interim / f"{n}.parquet")  # noqa: E731
@@ -613,9 +652,16 @@ def run_simulation() -> dict[str, pd.DataFrame]:
                                    read("baseline_policy"))
     sweep.to_parquet(interim / "upstream_sweep.parquet", index=False)
 
+    print("\nPushing the as-is policy far past the point where it stops responding,")
+    print("to establish that its service ceiling is flat rather than merely flattening ...")
+    ceiling = service_ceiling_sweep(stages, review, lot_size, dc_keys, demand,
+                                    lead_times, policies)
+    ceiling.to_parquet(interim / "service_ceiling.parquet", index=False)
+
     _print_verdict(summary, frontier, sweep)
     return {"simulation_summary": summary, "simulation_per_node": per_node,
-            "simulation_frontier": frontier, "upstream_sweep": sweep}
+            "simulation_frontier": frontier, "upstream_sweep": sweep,
+            "service_ceiling": ceiling}
 
 
 def _print_verdict(summary: pd.DataFrame, frontier: pd.DataFrame,
