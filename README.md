@@ -216,7 +216,23 @@ assumptions rather than taking these on trust:
 streamlit run app/streamlit_app.py
 ```
 
-Drag the upstream service level from 99% down to 50% and watch €3.8M fall out
+**New to the method? Open the first tab, "Start here: a simple network".** One
+plant, one DC and three stores with synthetic numbers — small enough to check by
+hand. Pick what the network should optimise for and watch the safety stock move:
+
+| Objective | What it counts per unit | Where the buffer lands with the defaults |
+|---|---|---|
+| Minimise inventory | one unit is one unit | one central buffer at the DC; the plant makes to order |
+| Minimise total cost | value × cost of capital + storage | at the plant; the expensive DC becomes a cross-dock and the stores cover the gap |
+| Prioritise cash | € tied up (value at that location) | every stage buffers its own lead time, so the long production time is covered where the product is cheapest |
+
+Every parameter — lead times, demand mean and variability per store, service
+level, unit value and storage cost per location, cost of capital — is editable
+and explained on the page. The model is the guaranteed-service model of
+`src/meio_gsm.py` stripped to its skeleton and solved by enumeration
+([`src/learning_example.py`](src/learning_example.py)).
+
+Then move to the NordBev tabs. Drag the upstream service level from 99% down to 50% and watch €3.8M fall out
 while the customer fill rate moves by hundredths of a point. Replace the pallet
 storage rates with your warehouse's real ones and see whether the placement
 argument still holds. Uncheck the coverage-gap fix and watch the service ceiling
@@ -294,7 +310,9 @@ is beaten.
 | `src/config.py` | the modelled world: network, portfolio, lead times, costs, policy |
 | `src/make_figures.py` | the charts in this README, drawn from the pipeline output |
 | `src/scenario.py` | live scenario recomputation behind the Streamlit app |
+| `src/learning_example.py` | the five-node teaching network: one plant, one DC, three stores, three objectives |
 | `app/streamlit_app.py` | the scenario explorer |
+| `app/learning_tab.py` | the "Start here" tab built on the teaching network |
 | `data/raw/` | the synthetic SAP extract (committed) |
 | `data/interim/` | cleaned tables (generated; not committed) |
 | `data/processed/` | the star schema and the worklist (committed — the report reads these) |
