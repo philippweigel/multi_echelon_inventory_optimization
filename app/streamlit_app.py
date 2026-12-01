@@ -1,10 +1,12 @@
 """NordBev scenario explorer.
 
-A deployed link a prospect can open, which a .pbix is not. Three tabs:
+A deployed link a prospect can open, which a .pbix is not. Four tabs:
 
-  1. what the method is, in plain language
+  1. a five-node teaching network: pick an objective (inventory, cost or
+     cash) and watch the safety stock move (UI in `learning_tab.py`)
   2. a live scenario -- move the sliders, watch the euros move
   3. the finding that money cannot buy service
+  4. what the method is, in plain language
 
 All arithmetic lives in `src/scenario.py`, which is tested against the
 pipeline's own output. This file is UI only.
@@ -27,6 +29,7 @@ if str(ROOT) not in sys.path:
 
 from src import config as cfg  # noqa: E402
 from src import scenario as sc  # noqa: E402
+from app import learning_tab  # noqa: E402
 
 TEAL, RUST, SAND = "#0C6C6D", "#A95D18", "#C08A3E"
 RED, INK_FAINT = "#98301F", "#6D7D84"
@@ -283,9 +286,12 @@ def main() -> None:
     )
 
     scenario = _sidebar()
-    explore, ceiling_tab, explainer = st.tabs(
-        ["Scenario", "What money can't buy", "What is MEIO?"])
+    learn, explore, ceiling_tab, explainer = st.tabs(
+        ["Start here: a simple network", "Scenario", "What money can't buy",
+         "What is MEIO?"])
 
+    with learn:
+        learning_tab.render()
     with explore:
         tab_scenario(scenario, nodes, sweep)
     with ceiling_tab:

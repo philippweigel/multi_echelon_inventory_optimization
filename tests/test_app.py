@@ -40,7 +40,7 @@ def app():
 def test_the_page_renders(app):
     assert not app.exception, [e.value for e in app.exception]
     assert [t.label for t in app.tabs] == [
-        "Scenario", "What money can't buy", "What is MEIO?"]
+        "Start here: a simple network", "Scenario", "What money can't buy", "What is MEIO?"]
 
 
 def test_the_ceiling_is_reported_to_the_digit_that_makes_the_point(app):
@@ -123,3 +123,19 @@ def test_analytic_and_simulated_figures_are_reconciled_on_the_page(app):
     captions = " ".join(c.value for c in app.caption)
     assert "analytic" in captions.lower()
     assert "10.62" in captions and "9.87" in captions
+
+
+def test_the_learning_tab_reacts_to_the_objective():
+    """Switching the objective has to move the buffer on the page, not just
+    the label -- otherwise the tab teaches nothing."""
+    app = _run()
+    radio = next(r for r in app.radio if r.key == "learn_objective")
+    texts = {}
+    for objective in ("inventory", "cost", "cash"):
+        radio.set_value(objective).run()
+        assert not app.exception, [e.value for e in app.exception]
+        texts[objective] = next(m.value for m in app.markdown
+                                if m.value.startswith("**Result:"))
+    assert len(set(texts.values())) == 3
+    assert "Central buffer at the DC" in texts["inventory"]
+    assert "cross-dock" in texts["cost"]
