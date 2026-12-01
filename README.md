@@ -16,6 +16,9 @@ policy actually delivers rather than what it claims to.
 > extract could offer. See
 > [assumptions and limitations](docs/assumptions_and_limitations.md).
 
+**[Open the live scenario explorer](https://nordbev-meio.streamlit.app)** —
+move the sliders in your browser, nothing to install.
+
 New to the topic? Start with
 **[What multi-echelon inventory optimisation actually is](docs/what_is_meio_en.md)** —
 plain language, no formulas.
@@ -210,7 +213,8 @@ Three deliberate choices worth naming:
 ## Try it yourself
 
 A scenario explorer, so you can test whether the conclusion survives your own
-assumptions rather than taking these on trust:
+assumptions rather than taking these on trust. It runs in the browser at
+**[nordbev-meio.streamlit.app](https://nordbev-meio.streamlit.app)**, or locally:
 
 ```bash
 streamlit run app/streamlit_app.py
