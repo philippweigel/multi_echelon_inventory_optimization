@@ -2,7 +2,23 @@
 
 *A plain-language explainer. No formulas, no jargon that isn't defined. If you
 run a supply chain and someone has told you that you have too much inventory,
-this is the argument they are making — and where it is usually wrong.*
+this is the argument they are making — and where it is usually wrong.
+Any term you do not know is in the [glossary](glossary.md).*
+
+---
+
+## The short version
+
+- **What it is:** one calculation for the whole supply chain that decides
+  *where* safety stock should sit, instead of each site deciding for itself.
+- **What it delivers:** the same customer service with less stock. In the case
+  study in this repository, about half.
+- **Where the money comes from:** first from fixing outdated safety-stock
+  numbers, then from holding the buffer in fewer, better places.
+- **What it costs:** some internal delivery promises get missed more often.
+  Customers do not see it; plant and warehouse managers do.
+- **The decision for management:** whether to optimise for inventory, cost or
+  cash, and who carries the internal risk.
 
 ---
 
@@ -60,6 +76,8 @@ up. Roughly, you need the square root of the number of locations, not the
 number itself — four regions pooled need about half the stock of four regions
 separate.
 
+![Three separate buffers need about 3 units of protection; one shared buffer needs about 1.7](img/pooling.png)
+
 **Placement.** A litre of concentrate at the works costs a fraction of what the
 same value costs as bottled product in a regional warehouse — it is worth less,
 it takes less space, and it has not yet been committed to a specific pack size
@@ -70,30 +88,29 @@ protection.
 
 ## The picture
 
-```
-   SINGLE-ECHELON: everyone protects themselves
+![Today every location buffers for itself; with multi-echelon planning one buffer near the customer does the job](img/concept.png)
 
-   Concentrate      Bottling         Regional DC        Customer
-   ┌────────┐      ┌────────┐       ┌────────┐
-   │ ██████ │  →   │ ██████ │   →   │ ██████ │      →     99%
-   └────────┘      └────────┘       └────────┘
-    buffer          buffer           buffer
+Same promise to the customer. In the case study, the safety stock falls from
+€6.3M to €1.1M — and total inventory, including the stock held anyway between
+deliveries, roughly halves.
 
-    Everyone covers the same demand surprise, separately.
+---
 
+## Inventory, cost or cash: you have to choose
 
-   MULTI-ECHELON: one system, one promise
+"Optimise" always means *optimise for something*. The method is the same in
+every case; only the price it puts on one unit of stock at each location
+changes. That makes it a management decision, not a modelling detail:
 
-   Concentrate      Bottling         Regional DC        Customer
-   ┌────────┐      ┌────────┐       ┌────────────┐
-   │ ░░     │  →   │ ░░     │   →   │ ██████████ │    →     99%
-   └────────┘      └────────┘       └────────────┘
-    cycle           cycle            the buffer that
-    stock only      stock only       actually protects
-                                     the customer
+| Goal | What it counts | Where the buffer tends to go | Typical reason to choose it |
+|---|---|---|---|
+| **Minimise inventory** | every unit the same, wherever it sits | one central buffer, where pooling is strongest | warehouse space is the bottleneck; the KPI is units or days of cover |
+| **Minimise total cost** | cost of capital **plus** storage and handling at that site | away from expensive sites, such as a rented warehouse | a logistics P&L; site costs differ a lot |
+| **Prioritise cash** | euros tied up on the balance sheet | upstream, before freight, duty and packaging add value | working-capital targets, a tight credit line, year-end |
 
-    Same promise to the customer. Roughly half the money.
-```
+Each goal wins on its own measure and gives something up on the other two. The
+first tab of the [live app](https://nordbev-meio.streamlit.app) lets you switch
+between them on a five-location network and watch the buffer move.
 
 ---
 
@@ -113,6 +130,8 @@ vendors sell:
 In the case study in this repository, compared at the *same* service level the
 customer experiences today, step 1 released **€3.2M** and step 2 released a
 further **€2.4M** — from €10.6M down to €7.4M, then to €5.0M.
+
+![Where the money comes from: €3.2M from fixing the numbers, €2.4M from the network view](img/two_steps.png)
 
 Note the ratio. **The unglamorous half is the bigger half.** If someone offers
 you multi-echelon optimisation without first checking whether your existing
@@ -246,6 +265,7 @@ is not a fact any vendor demonstration will show you.
   results depend on and where they would not transfer
 - **[Data quality](data_quality.md)** — the eleven defect classes and how each
   was handled
+- **[Glossary](glossary.md)** — every technical term in plain words
 
 *Graves & Willems (2000), "Optimizing Strategic Safety Stock Placement in Supply
 Chains", is the standard reference for the guaranteed-service formulation

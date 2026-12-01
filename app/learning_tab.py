@@ -25,7 +25,7 @@ PARAMETER_GLOSSARY = """
 | **Unit value** (per stage) | What one unit is worth at that location — production cost at the plant, plus freight and duty at the DC, plus last-mile handling at the store. | Rising value downstream makes stock **upstream** cheaper in cash terms. |
 | **Storage cost** (per stage) | Physical cost of holding one unit for a year: space, handling, insurance, write-offs. | An expensive location (a rented 3PL DC) gets avoided when cost is the objective. |
 | **Cost of capital** | Annual return the money tied up in stock would otherwise earn (WACC or the interest rate on the credit line). | Turns capital into a yearly cost. The higher it is, the more *total cost* behaves like *cash*. |
-| **Service time S** (decided by the model) | Days a stage promises to the stage below it. S = 0 means "always from stock"; a longer S means "I will deliver later, you buffer the difference". | This is the decision variable. Choosing S at the plant and at the DC *is* choosing where the safety stock sits. |
+| **Promise / service time S** (decided by the model) | Days a stage promises to the stage below it. S = 0 means "always from stock"; a longer S means "I will deliver later, you buffer the difference". | This is the decision variable. Choosing S at the plant and at the DC *is* choosing where the safety stock sits. |
 """
 
 OBJECTIVE_EXPLAINER = {
@@ -94,7 +94,7 @@ def _controls() -> tuple[le.ToyNetwork, str]:
         ps = _number(val, "Storage at plant (€/unit/yr)", default.plant_storage_cost,
                      0.0, 100.0, 0.5, "ps", "Own warehouse, cheap.", "%.1f")
         ds = _number(val, "Storage at DC (€/unit/yr)", default.dc_storage_cost,
-                     0.0, 100.0, 0.5, "ds", "Rented 3PL space, expensive.", "%.1f")
+                     0.0, 100.0, 0.5, "ds", "Rented space at a logistics provider (3PL), expensive.", "%.1f")
         ss = _number(val, "Storage at store (€/unit/yr)", default.store_storage_cost,
                      0.0, 100.0, 0.5, "ss", "Back room already paid for.", "%.1f")
 
@@ -233,8 +233,9 @@ def _describe(net: le.ToyNetwork, p: le.Placement) -> str:
         lines.append(f"The **DC** covers {dc_nrt} days with {holds[le.DC]:,.0f} units "
                      f"and promises the stores **{p.dc_service_time} days**.")
     else:
-        lines.append(f"The **DC** holds nothing and works as a cross-dock: it passes "
-                     f"goods straight through and promises the stores "
+        lines.append(f"The **DC** holds nothing and works as a cross-dock (a "
+                     f"transit hub without storage): it passes goods straight "
+                     f"through and promises the stores "
                      f"**{p.dc_service_time} days**.")
     store_days = p.dc_service_time + net.store_lead_time
     store_units = sum(v for k, v in holds.items() if k not in (le.PLANT, le.DC))
@@ -253,6 +254,15 @@ def render() -> None:
         "served from stock. **The question is not how much safety stock the "
         "network needs, but where it should sit** — and the answer depends on "
         "what you ask the optimiser to minimise.")
+    st.markdown(
+        "**How to read the picture below.** Each circle is a location; the "
+        "bigger the filled circle, the more safety stock it holds. An empty "
+        "dashed circle means no safety stock: the location still has goods, "
+        "but only what passes through. The labels on the lines show the "
+        "delivery time each location promises the next one — *0 days* means "
+        "\"always from stock\", a longer promise means \"I make or ship it "
+        "on demand, you cover the wait\". Pick a goal and watch the buffer "
+        "move.")
     st.caption(
         "All numbers are synthetic. This tab has its own controls; the sidebar "
         "drives the NordBev tabs only.")
@@ -272,11 +282,12 @@ def render() -> None:
     shown = table.assign(label=[SHORT_OBJECTIVE.get(k, "No coordination") for k in table.index])
     shown = shown.rename(columns={
         "label": "Objective", "strategy": "Where the buffer sits",
-        "plant_service_time": "Plant S (d)", "dc_service_time": "DC S (d)",
+        "plant_service_time": "Plant promise (days)",
+        "dc_service_time": "DC promise (days)",
         "inventory": "Safety stock (units)", "cash": "Capital (€)",
         "cost": "Holding cost (€/yr)"})
-    shown = shown[["Objective", "Where the buffer sits", "Plant S (d)",
-                   "DC S (d)", "Safety stock (units)", "Capital (€)",
+    shown = shown[["Objective", "Where the buffer sits", "Plant promise (days)",
+                   "DC promise (days)", "Safety stock (units)", "Capital (€)",
                    "Holding cost (€/yr)"]]
     kpi_cols = ["Safety stock (units)", "Capital (€)", "Holding cost (€/yr)"]
     best = {c: shown.loc[list(le.OBJECTIVES), c].min() for c in kpi_cols}
@@ -292,6 +303,7 @@ def render() -> None:
         shown.style.apply(_highlight).format({c: "{:,.0f}" for c in kpi_cols}),
         hide_index=True, width="stretch")
     st.caption(
+        "*Promise* = days the plant or DC promises the next stage. "
         "Highlighted: the best value in each column. Every objective wins on its "
         "own measure and gives something up on the other two — that is the "
         "trade-off a business has to decide, and no model can decide it for you. "
@@ -322,7 +334,7 @@ def render() -> None:
             "at each location. Cost per unit = unit value × cost of capital + "
             "storage.")
 
-    with st.expander("How the model works, in four lines"):
+    with st.expander("For the curious: the maths in four lines"):
         st.markdown(
             "1. Every stage promises the stage below it a **service time S** "
             "(days until delivery). Stores promise the customer S = 0.\n"

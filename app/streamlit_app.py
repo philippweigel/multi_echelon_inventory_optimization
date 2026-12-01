@@ -59,7 +59,15 @@ def _ceiling() -> pd.DataFrame:
 
 @st.cache_data
 def _explainer() -> str:
-    return (ROOT / "docs" / "what_is_meio_en.md").read_text(encoding="utf-8")
+    # The explainer is written for GitHub, where relative links resolve. In the
+    # app they do not, so point images and links at the public repository.
+    text = (ROOT / "docs" / "what_is_meio_en.md").read_text(encoding="utf-8")
+    raw = REPO.replace("github.com", "raw.githubusercontent.com") + "/main/docs/"
+    text = text.replace("](img/", f"]({raw}img/")
+    text = text.replace("](../README.md)", f"]({REPO})")
+    for doc in ("glossary.md", "assumptions_and_limitations.md", "data_quality.md"):
+        text = text.replace(f"]({doc}", f"]({REPO}/blob/main/docs/{doc}")
+    return text
 
 
 def eur(value: float, decimals: int = 2) -> str:
@@ -275,9 +283,11 @@ def main() -> None:
 
     st.title("Where should the inventory sit?")
     st.markdown(
-        "A three-echelon beverage network carrying **€10.6M** of inventory. "
-        "Half of it is unnecessary — and the half that isn't sits in the wrong "
-        "place. Move the sliders and watch it move."
+        "**Multi-echelon inventory optimisation (MEIO)** plans safety stock for "
+        "the whole supply chain at once, instead of one site at a time, and "
+        "decides *where* the buffer should sit. In this beverage network it "
+        "keeps the same customer service with about **half of today's €10.6M** "
+        "of inventory. New to the topic? Start with the first tab."
     )
     st.caption(
         "All data is synthetic; NordBev does not exist. The SAP table shapes "
