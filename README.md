@@ -221,12 +221,18 @@ streamlit run app/streamlit_app.py
 ```
 
 **New to the method? Open the first tab, "Start here: the idea in 2 minutes".**
-One DC and a few identical stores, a handful of sliders (number of stores,
-demand swing, how much the stores move together, lead times, service level) and
-a single decision to move by hand: how many days the DC promises its stores.
-The picture shows the safety stock travelling between DC and stores, a chart of
-every possible promise marks the cheapest one, and a second chart shows the
-pooling effect that makes central stock smaller.
+One DC and a few identical stores. The customer promise is fixed: stores serve
+customers at 99% (unlockable, to see what a different promise costs). Sliders
+describe the network (number of stores, demand swing, how much the stores move
+together, lead times), and two internal decisions are moved by hand: how many
+days the DC promises its stores, and how often it keeps that promise (the DC's
+service level). The picture shows the safety stock travelling between DC and
+stores; charts of every promise and every DC service level mark the cheapest
+setting. With the defaults, every location at 99% holds 919 units; planned
+together, the same 99% at the shelf needs 655 (−29%), because a DC at 99% on
+top of stores at 99% protects the customer twice. The stores' buffers account
+for a late DC exactly, and a day-by-day simulation in the tests confirms they
+still hit 99%.
 
 **Then the second tab, "Next: a simple network".** One
 plant, one DC and three stores with synthetic numbers — small enough to check by

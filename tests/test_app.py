@@ -142,10 +142,13 @@ def test_the_learning_tab_reacts_to_the_objective():
     assert "cross-dock" in texts["cost"]
 
 
-def test_the_intro_tab_moves_the_buffer_and_reports_pooling():
-    """Dragging the DC's promise has to move stock from the DC to the stores,
-    and the jump button has to land on the cheapest end."""
+def test_the_intro_tab_keeps_customers_at_99_and_finds_the_cheaper_setup():
+    """Dragging the internal decisions moves stock, never the customer promise;
+    the jump button lands on the cheapest setup, which beats every site at 99%."""
     app = _run()
+    assert not app.exception, [e.value for e in app.exception]
+    assert _metrics(app)["Customers find the shelf full"] == "99%"
+
     promise = next(s for s in app.slider if s.key == "intro_promise")
     totals = {}
     for days in (0, 14):
@@ -153,15 +156,27 @@ def test_the_intro_tab_moves_the_buffer_and_reports_pooling():
         assert not app.exception, [e.value for e in app.exception]
         totals[days] = _metrics(app)["Safety stock in the network"]
     assert totals[0] != totals[14]
+    promise.set_value(0).run()
 
-    infos = " ".join(i.value for i in app.info)
-    assert "Cheapest here: Central buffer at the DC" in infos
+    level = next(s for s in app.select_slider if s.key == "intro_dc_service")
+    level.set_value(0.7).run()
+    assert not app.exception, [e.value for e in app.exception]
+    assert _metrics(app)["Customers find the shelf full"] == "99%"
+    assert any("internal price" in w.value for w in app.warning)
 
     next(b for b in app.button if b.key == "intro_jump").click().run()
-    assert next(s for s in app.slider if s.key == "intro_promise").value == 0
-
-    corr = next(s for s in app.slider if s.key == "intro_corr")
-    corr.set_value(1.0).run()
     assert not app.exception, [e.value for e in app.exception]
+    assert next(s for s in app.select_slider if s.key == "intro_dc_service").value < 0.99
     infos = " ".join(i.value for i in app.info)
-    assert "Cheapest here: Every store for itself" in infos
+    assert "Every location at 99%" in infos and "less holding cost" in infos
+
+
+def test_the_customer_service_level_is_locked_until_unlocked():
+    app = _run()
+    assert not any(s.key == "intro_store_service" for s in app.slider)
+    next(t for t in app.toggle if t.key == "intro_unlock").set_value(True).run()
+    assert not app.exception, [e.value for e in app.exception]
+    store = next(s for s in app.slider if s.key == "intro_store_service")
+    store.set_value(0.95).run()
+    assert not app.exception, [e.value for e in app.exception]
+    assert _metrics(app)["Customers find the shelf full"] == "95%"
