@@ -40,7 +40,8 @@ def app():
 def test_the_page_renders(app):
     assert not app.exception, [e.value for e in app.exception]
     assert [t.label for t in app.tabs] == [
-        "Start here: a simple network", "Scenario", "What money can't buy", "What is MEIO?"]
+        "Start here: the idea in 2 minutes", "Next: a simple network", "Scenario",
+        "What money can't buy", "What is MEIO?"]
 
 
 def test_the_ceiling_is_reported_to_the_digit_that_makes_the_point(app):
@@ -58,7 +59,7 @@ def test_moving_one_slider_reproduces_the_studys_trade_off():
     way -- which is the argument, made by dragging one control.
     """
     lean = _run()
-    lean_capital = lean.metric[1].value          # "Your scenario"
+    lean_capital = _metrics(lean)["Your scenario"]
     lean_late = _metrics(lean)["Internal delivery promises missed"]
     lean_fill = _metrics(lean)["Simulated fill rate"]
 
@@ -71,7 +72,7 @@ def test_moving_one_slider_reproduces_the_studys_trade_off():
     def millions(text: str) -> float:
         return float(text.replace("€", "").replace("M", "").replace(",", ""))
 
-    assert millions(lean_capital) < millions(protected.metric[1].value)
+    assert millions(lean_capital) < millions(_metrics(protected)["Your scenario"])
     assert float(lean_late.rstrip("%")) > float(protected_late.rstrip("%")) + 5
     # The customer barely notices, which is the entire point.
     assert abs(float(lean_fill.rstrip("%"))
@@ -139,3 +140,28 @@ def test_the_learning_tab_reacts_to_the_objective():
     assert len(set(texts.values())) == 3
     assert "Central buffer at the DC" in texts["inventory"]
     assert "cross-dock" in texts["cost"]
+
+
+def test_the_intro_tab_moves_the_buffer_and_reports_pooling():
+    """Dragging the DC's promise has to move stock from the DC to the stores,
+    and the jump button has to land on the cheapest end."""
+    app = _run()
+    promise = next(s for s in app.slider if s.key == "intro_promise")
+    totals = {}
+    for days in (0, 14):
+        promise.set_value(days).run()
+        assert not app.exception, [e.value for e in app.exception]
+        totals[days] = _metrics(app)["Safety stock in the network"]
+    assert totals[0] != totals[14]
+
+    infos = " ".join(i.value for i in app.info)
+    assert "Cheapest here: Central buffer at the DC" in infos
+
+    next(b for b in app.button if b.key == "intro_jump").click().run()
+    assert next(s for s in app.slider if s.key == "intro_promise").value == 0
+
+    corr = next(s for s in app.slider if s.key == "intro_corr")
+    corr.set_value(1.0).run()
+    assert not app.exception, [e.value for e in app.exception]
+    infos = " ".join(i.value for i in app.info)
+    assert "Cheapest here: Every store for itself" in infos
