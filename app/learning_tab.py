@@ -1,4 +1,4 @@
-"""The "Start here" tab: a five-node network to learn the method on.
+"""The second tab: a five-node network to learn the method on.
 
 UI only. Every number comes from `src/learning_example.py`, which is tested.
 The NordBev tabs are driven by the sidebar; this tab has its own controls so
@@ -246,9 +246,9 @@ def _describe(net: le.ToyNetwork, p: le.Placement) -> str:
 
 
 def render() -> None:
-    st.markdown("#### Start here: one plant, one DC, three stores")
+    st.markdown("#### Next step: one plant, one DC, three stores")
     st.markdown(
-        "Before the full NordBev network, a network small enough to check by "
+        "One level more than the first tab, and still a network small enough to check by "
         "hand. A plant produces, ships to one distribution centre, which "
         "supplies three stores. Customers buy at the stores and are always "
         "served from stock. **The question is not how much safety stock the "

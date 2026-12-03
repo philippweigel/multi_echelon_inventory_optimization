@@ -1,7 +1,9 @@
 """NordBev scenario explorer.
 
-A deployed link a prospect can open, which a .pbix is not. Four tabs:
+A deployed link a prospect can open, which a .pbix is not. Five tabs:
 
+  0. the idea in two minutes: one DC, a few stores, a handful of sliders,
+     showing where safety stock sits and what pooling does (`intro_tab.py`)
   1. a five-node teaching network: pick an objective (inventory, cost or
      cash) and watch the safety stock move (UI in `learning_tab.py`)
   2. a live scenario -- move the sliders, watch the euros move
@@ -29,7 +31,7 @@ if str(ROOT) not in sys.path:
 
 from src import config as cfg  # noqa: E402
 from src import scenario as sc  # noqa: E402
-from app import learning_tab  # noqa: E402
+from app import intro_tab, learning_tab  # noqa: E402
 
 TEAL, RUST, SAND = "#0C6C6D", "#A95D18", "#C08A3E"
 RED, INK_FAINT = "#98301F", "#6D7D84"
@@ -296,10 +298,12 @@ def main() -> None:
     )
 
     scenario = _sidebar()
-    learn, explore, ceiling_tab, explainer = st.tabs(
-        ["Start here: a simple network", "Scenario", "What money can't buy",
-         "What is MEIO?"])
+    intro, learn, explore, ceiling_tab, explainer = st.tabs(
+        ["Start here: the idea in 2 minutes", "Next: a simple network",
+         "Scenario", "What money can't buy", "What is MEIO?"])
 
+    with intro:
+        intro_tab.render()
     with learn:
         learning_tab.render()
     with explore:

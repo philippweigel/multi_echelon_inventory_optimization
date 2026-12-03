@@ -304,7 +304,15 @@ assumptions rather than taking these on trust. It runs in the browser at
 streamlit run app/streamlit_app.py
 ```
 
-**New to the method? Open the first tab, "Start here: a simple network".** One
+**New to the method? Open the first tab, "Start here: the idea in 2 minutes".**
+One DC and a few identical stores, a handful of sliders (number of stores,
+demand swing, how much the stores move together, lead times, service level) and
+a single decision to move by hand: how many days the DC promises its stores.
+The picture shows the safety stock travelling between DC and stores, a chart of
+every possible promise marks the cheapest one, and a second chart shows the
+pooling effect that makes central stock smaller.
+
+**Then the second tab, "Next: a simple network".** One
 plant, one DC and three stores with synthetic numbers — small enough to check by
 hand. Pick what the network should optimise for and watch the safety stock move:
 
@@ -402,7 +410,9 @@ is beaten.
 | `src/scenario.py` | live scenario recomputation behind the Streamlit app |
 | `src/learning_example.py` | the five-node teaching network: one plant, one DC, three stores, three objectives |
 | `app/streamlit_app.py` | the scenario explorer |
-| `app/learning_tab.py` | the "Start here" tab built on the teaching network |
+| `app/learning_tab.py` | the second tab, built on the teaching network |
+| `src/intro_example.py` | the intro network: one DC, n stores, one decision (the DC's promise) |
+| `app/intro_tab.py` | the first tab: sliders, where the buffer sits, the pooling effect |
 | `data/raw/` | the synthetic SAP extract (committed) |
 | `data/interim/` | cleaned tables (generated; not committed) |
 | `data/processed/` | the star schema and the worklist (committed — the report reads these) |
