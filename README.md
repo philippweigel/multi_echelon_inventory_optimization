@@ -72,8 +72,9 @@ to minimise. That choice belongs to management, not to the model:
 | **Minimise total cost** | capital cost **plus** storage and handling | away from expensive sites, e.g. a rented 3PL warehouse | you manage a logistics P&L and site costs differ |
 | **Prioritise cash** | euros tied up on the balance sheet | upstream, where the product is still cheap | working-capital targets, a tight credit line, year-end |
 
-Try all three in the first tab of the [live app](https://nordbev-meio.streamlit.app),
-"Start here: a simple network".
+Try all three in the second tab of the [live app](https://nordbev-meio.streamlit.app),
+"Next: a simple network". The first tab, "Start here: the idea in 2 minutes",
+shows the core idea on an even smaller network: one DC, a few stores.
 
 ### Where to start, depending on who you are
 

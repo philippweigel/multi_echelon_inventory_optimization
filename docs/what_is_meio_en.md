@@ -109,7 +109,7 @@ changes. That makes it a management decision, not a modelling detail:
 | **Prioritise cash** | euros tied up on the balance sheet | upstream, before freight, duty and packaging add value | working-capital targets, a tight credit line, year-end |
 
 Each goal wins on its own measure and gives something up on the other two. The
-first tab of the [live app](https://nordbev-meio.streamlit.app) lets you switch
+second tab of the [live app](https://nordbev-meio.streamlit.app) lets you switch
 between them on a five-location network and watch the buffer move.
 
 ---
