@@ -22,12 +22,21 @@ nothing and passes the supplier lead time on).
   ``sqrt(sum sigma_j^2)`` of the three local warehouses (independent demand);
 * local warehouse ``j`` covers ``promise + L_j`` days with its own swing.
 
-Safety stock at a location = ``z * sigma * sqrt(days to cover)``.
+Safety stock at a location = ``z * sqrt(days * sigma_d^2 + d^2 * sigma_L^2)``:
+the swing of demand over the days it covers, plus the swing of the lead time
+itself (``sigma_L`` in days) times the daily demand. With ``sigma_L = 0`` this
+is the familiar ``z * sigma_d * sqrt(days)``.
+
+Who carries a lead-time swing: each local warehouse always carries its own.
+The supplier's swing is carried by whoever covers the supplier lead time, in
+proportion -- all by the central warehouse at promise 0, all passed on to the
+local warehouses at promise 14. A teaching simplification, exact at both ends.
 
 How a guess is read
 -------------------
 The guess is turned back into the same picture. The central warehouse's
-safety stock is enough to bridge ``(SS_cw / (z sigma_cw))^2`` days at 99 %;
+safety stock is enough to bridge ``(SS_cw / z)^2 / v`` days at 99 %, where
+``v`` is its variance per covered day;
 whatever it cannot bridge of its 14 days becomes a delay the local warehouses
 must absorb. Each local warehouse then has to cover that delay plus its own
 lead time, and its service level is ``Phi(SS_j / (sigma_j sqrt(days)))``.
@@ -59,6 +68,7 @@ class Local:
     lead_time: int           # days, central warehouse -> this local warehouse
     daily_mean: float        # units per day
     daily_std: float         # standard deviation of daily demand
+    lead_time_std: float = 0.0   # standard deviation of the lead time, days
 
 
 def _default_locals() -> tuple[Local, ...]:
@@ -75,6 +85,7 @@ class GuessNetwork:
 
     locals: tuple[Local, ...] = field(default_factory=_default_locals)
     # Equal by default, so units and euros tell the same story at first.
+    supplier_lead_time_std: float = 0.0   # days, supplier -> central warehouse
     central_holding_cost: float = 3.0     # € per unit and year
     local_holding_cost: float = 3.0       # € per unit and year
 
@@ -82,7 +93,7 @@ class GuessNetwork:
         if not self.locals:
             raise ValueError("need at least one local warehouse")
         for loc in self.locals:
-            if loc.lead_time < 0 or loc.daily_mean < 0 or loc.daily_std < 0:
+            if min(loc.lead_time, loc.daily_mean, loc.daily_std, loc.lead_time_std) < 0:
                 raise ValueError(f"{loc.name}: values must not be negative")
 
     @property
@@ -139,13 +150,37 @@ def _cost(net: GuessNetwork, units: dict[str, float]) -> float:
                for n, u in units.items())
 
 
+def _central_variance(net: GuessNetwork, days: float) -> float:
+    """Variance of central demand over ``days`` of the supplier lead time it covers.
+
+    Demand part: ``days * sigma_cw^2``. Lead-time part: ``D^2 * sigma_L^2``,
+    carried in proportion to the share of the supplier lead time the central
+    warehouse covers (all of it at promise 0, none at promise 14).
+    """
+    share = days / SUPPLIER_LEAD_TIME
+    return (days * net.central_std ** 2
+            + share * (net.central_mean * net.supplier_lead_time_std) ** 2)
+
+
+def _local_variance(net: GuessNetwork, loc: Local, delay: float) -> float:
+    """Variance of a local warehouse's demand over the days it must cover.
+
+    It covers its own lead time plus the central warehouse's delay, and carries
+    its own lead-time swing plus the passed-on share of the supplier's.
+    """
+    share = delay / SUPPLIER_LEAD_TIME
+    return ((delay + loc.lead_time) * loc.daily_std ** 2
+            + loc.daily_mean ** 2 * (loc.lead_time_std ** 2
+                                     + share * net.supplier_lead_time_std ** 2))
+
+
 def at_promise(net: GuessNetwork, promise: int, label: str = "") -> Setting:
     """The 99 %-everywhere stock for a given central promise."""
     if not 0 <= promise <= SUPPLIER_LEAD_TIME:
         raise ValueError("promise must lie between 0 and the supplier lead time")
-    units = {CENTRAL: net.z * net.central_std * math.sqrt(SUPPLIER_LEAD_TIME - promise)}
+    units = {CENTRAL: net.z * math.sqrt(_central_variance(net, SUPPLIER_LEAD_TIME - promise))}
     for loc in net.locals:
-        units[loc.name] = net.z * loc.daily_std * math.sqrt(promise + loc.lead_time)
+        units[loc.name] = net.z * math.sqrt(_local_variance(net, loc, promise))
     return Setting(label or f"Promise {promise} d", float(promise), units,
                    {loc.name: SERVICE_LEVEL for loc in net.locals}, _cost(net, units))
 
@@ -171,16 +206,15 @@ def evaluate_guess(net: GuessNetwork, safety_days: dict[str, float],
     """What a set of safety days actually delivers on this model."""
     units = {n: max(0.0, float(safety_days.get(n, 0.0))) * net.daily_mean(n)
              for n in net.names}
-    sigma_cw = net.central_std
-    if sigma_cw > 0:
-        bridged = (units[CENTRAL] / (net.z * sigma_cw)) ** 2
+    per_day = _central_variance(net, 1.0)   # the variance is linear in the days
+    if per_day > 0:
+        bridged = (units[CENTRAL] / net.z) ** 2 / per_day
     else:
         bridged = float(SUPPLIER_LEAD_TIME)
     delay = max(0.0, SUPPLIER_LEAD_TIME - bridged)
     service = {}
     for loc in net.locals:
-        days = delay + loc.lead_time
-        spread = loc.daily_std * math.sqrt(days)
+        spread = math.sqrt(_local_variance(net, loc, delay))
         service[loc.name] = 1.0 if spread == 0 else float(norm.cdf(units[loc.name] / spread))
     return Setting(label, delay, units, service, _cost(net, units))
 

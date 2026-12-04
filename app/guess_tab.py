@@ -28,8 +28,9 @@ def _controls() -> ge.GuessNetwork:
     st.markdown("##### 1 · The network")
     st.markdown(
         f"Fixed: the supplier delivers to the central warehouse in "
-        f"**{ge.SUPPLIER_LEAD_TIME} days**, and every local warehouse promises its "
-        f"customers **{ge.SERVICE_LEVEL:.0%}**. Everything else you can change.")
+        f"**{ge.SUPPLIER_LEAD_TIME} days** on average, and every local warehouse "
+        f"promises its customers **{ge.SERVICE_LEVEL:.0%}**. Everything else you can "
+        f"change.")
     cols = st.columns(len(d.locals))
     locals_ = []
     for col, loc in zip(cols, d.locals):
@@ -44,13 +45,25 @@ def _controls() -> ge.GuessNetwork:
                                   loc.daily_std, 5.0, key=f"guess_std_{key}",
                                   help="How much daily demand swings around the "
                                        "average. Only the swing needs safety stock.")
-            locals_.append(ge.Local(loc.name, int(lt), float(mean), float(std)))
-    a, b, _ = st.columns(3)
+            lt_std = st.number_input("Lead time standard deviation (days)", 0.0, 90.0,
+                                     loc.lead_time_std, 0.5, key=f"guess_ltstd_{key}",
+                                     help="How much the delivery time from the central "
+                                          "warehouse swings. A late delivery is extra "
+                                          "days of demand to cover.")
+            locals_.append(ge.Local(loc.name, int(lt), float(mean), float(std),
+                                    float(lt_std)))
+    a, b, c = st.columns(3)
     cw_cost = a.number_input("Holding cost central (€ per unit and year)", 0.0, 1_000.0,
                              d.central_holding_cost, 0.5, key="guess_cost_central")
     loc_cost = b.number_input("Holding cost local (€ per unit and year)", 0.0, 1_000.0,
                               d.local_holding_cost, 0.5, key="guess_cost_local")
-    return ge.GuessNetwork(tuple(locals_), float(cw_cost), float(loc_cost))
+    sup_std = c.number_input(
+        f"Lead time std. dev. supplier → central (days, mean {ge.SUPPLIER_LEAD_TIME})",
+        0.0, 14.0, d.supplier_lead_time_std, 0.5, key="guess_ltstd_supplier",
+        help="How much the supplier's delivery time swings around its 14 days.")
+    return ge.GuessNetwork(tuple(locals_), supplier_lead_time_std=float(sup_std),
+                           central_holding_cost=float(cw_cost),
+                           local_holding_cost=float(loc_cost))
 
 
 def _guess_inputs(net: ge.GuessNetwork) -> dict[str, float]:
@@ -251,12 +264,18 @@ def render(show_sidebar_note: bool = True) -> None:
             "The diamond marks the cheapest by holding cost. It always sits at one "
             "of the two ends: half a buffer in both places combines the drawbacks "
             "of both.\n\n"
-            f"Safety stock = **z × σ × √(days to cover)**, z = {net.z:.2f} at 99 %. "
+            f"Safety stock = **z × √(days × σ_d² + d² × σ_L²)**, z = {net.z:.2f} at "
+            f"99 %: the demand swing σ_d over the days to cover, plus the lead-time "
+            f"swing σ_L (in days) times the daily demand d. Without lead-time swing "
+            f"this is z × σ_d × √(days). "
             f"The central warehouse uses the pooled σ = √(Σ σ²) = "
             f"{net.central_std:,.1f} units/day, smaller than the sum of the local "
             f"σ ({sum(loc.daily_std for loc in net.locals):,.0f}).\n\n"
             "Your guess is read on the same model: the central stock bridges "
-            "(stock ÷ (z·σ))² days, the rest becomes waiting time for the locals, "
+            "as many days as its stock covers at 99 %, the rest becomes waiting time "
+            "for the locals, "
             "and each local's service follows from its stock and the days it must "
             "cover. Simplified on purpose: normal demand, fixed lead times, "
-            "independent locals, safety stock only.")
+            "independent locals, safety stock only. The supplier's lead-time swing "
+            "is carried by the central warehouse in proportion to the share of the "
+            "14 days it covers, the rest is passed on to the locals.")

@@ -199,3 +199,12 @@ def test_view_guess_shows_only_the_guess_tab():
     assert len(at.tabs) == 0
     assert len(at.sidebar.slider) == 0
     assert "Your safety stock" in _metrics(at)
+
+
+def test_lead_time_swing_raises_the_optimum():
+    at = _run()
+    next(t for t in at.toggle if t.key == "guess_reveal").set_value(True).run()
+    before = _metrics(at)["Optimal safety stock"]
+    next(n for n in at.number_input if n.key == "guess_ltstd_local_c").set_value(10.0).run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert _metrics(at)["Optimal safety stock"] != before
