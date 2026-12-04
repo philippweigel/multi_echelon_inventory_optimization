@@ -152,15 +152,18 @@ def _verdict(net: ge.GuessNetwork, best: ge.Setting) -> str:
         f"warehouse cheaper or the local lead times shorter and watch it flip.")
 
 
-def render() -> None:
+def render(show_sidebar_note: bool = True) -> None:
     st.markdown("#### Guess the safety days: your feeling vs the optimum")
     st.markdown(
         "One supplier, one central warehouse, three local warehouses. Every local "
         f"warehouse must reach **{ge.SERVICE_LEVEL:.0%}** service. **How many "
         "safety days would you hold where?** Type in your guess, see what it "
         "delivers, then reveal the cheapest setting that reaches the target.")
-    st.caption("Synthetic numbers. This tab has its own inputs; the sidebar drives "
-               "the NordBev tabs only.")
+    if show_sidebar_note:
+        st.caption("Synthetic numbers. This tab has its own inputs; the sidebar "
+                   "drives the NordBev tabs only.")
+    else:
+        st.caption("Synthetic numbers.")
 
     net = _controls()
     guess = ge.evaluate_guess(net, _guess_inputs(net))

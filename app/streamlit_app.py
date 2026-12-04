@@ -41,10 +41,16 @@ RED, INK_FAINT = "#98301F", "#6D7D84"
 ECHELON_COLOURS = [SAND, RUST, TEAL]
 
 REPO = "https://github.com/philippweigel/multi_echelon_inventory_optimization"
+FULL_APP = "./"   # the same page without the query parameter
 
+
+# `?view=guess` shows only the "guess the safety days" tab: a clean link to
+# hand to someone as a first example. Without it, the full app.
+GUESS_ONLY = st.query_params.get("view") == "guess"
 
 st.set_page_config(page_title="NordBev inventory scenarios",
-                   page_icon="📦", layout="wide")
+                   page_icon="📦", layout="wide",
+                   initial_sidebar_state="collapsed" if GUESS_ONLY else "auto")
 
 
 @st.cache_data
@@ -275,7 +281,17 @@ def tab_ceiling(ceiling: pd.DataFrame):
 # ------------------------------------------------------------------ main ---
 
 
+def main_guess_only() -> None:
+    """Only the guess tab, without the NordBev sidebar or the other tabs."""
+    guess_tab.render(show_sidebar_note=False)
+    st.caption(f"[The full app, with more examples]({FULL_APP}) · "
+               f"[Code and case study]({REPO})")
+
+
 def main() -> None:
+    if GUESS_ONLY:
+        main_guess_only()
+        return
     nodes, sweep, ceiling = _nodes(), _sweep(), _ceiling()
 
     st.title("Where should the inventory sit?")

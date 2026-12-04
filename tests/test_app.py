@@ -188,3 +188,14 @@ def test_the_guess_tab_scores_a_guess_and_reveals_the_optimum():
     assert not app.exception, [e.value for e in app.exception]
     assert "keeps a buffer at the central warehouse" in " ".join(
         i.value for i in app.info)
+
+
+def test_view_guess_shows_only_the_guess_tab():
+    """`?view=guess` is the link to hand out as a first example."""
+    at = AppTest.from_file(APP, default_timeout=TIMEOUT)
+    at.query_params["view"] = "guess"
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert len(at.tabs) == 0
+    assert len(at.sidebar.slider) == 0
+    assert "Your safety stock" in _metrics(at)
