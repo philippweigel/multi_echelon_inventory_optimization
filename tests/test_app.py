@@ -40,7 +40,7 @@ def app():
 def test_the_page_renders(app):
     assert not app.exception, [e.value for e in app.exception]
     assert [t.label for t in app.tabs] == [
-        "Start here: the idea in 2 minutes", "Next: a simple network", "Scenario",
+        "Try it: guess the safety days", "Start here: the idea in 2 minutes", "Next: a simple network", "Scenario",
         "What money can't buy", "What is MEIO?"]
 
 
@@ -165,3 +165,26 @@ def test_the_intro_tab_moves_the_buffer_and_reports_pooling():
     assert not app.exception, [e.value for e in app.exception]
     infos = " ".join(i.value for i in app.info)
     assert "Cheapest here: Every store for itself" in infos
+
+
+def test_the_guess_tab_scores_a_guess_and_reveals_the_optimum():
+    """A thin guess has to be flagged as missing the target, and revealing the
+    optimum has to show what it would save."""
+    app = _run()
+    assert not app.exception, [e.value for e in app.exception]
+    assert "Optimal safety stock" not in _metrics(app)
+
+    # The default guess leaves Local C (90-day lead time) short of 99 %.
+    assert any("Local C" in w.value for w in app.warning)
+
+    next(t for t in app.toggle if t.key == "guess_reveal").set_value(True).run()
+    assert not app.exception, [e.value for e in app.exception]
+    metrics = _metrics(app)
+    assert metrics["Optimal safety stock"] == "1,086 units"
+    assert "no buffer at the central warehouse" in " ".join(i.value for i in app.info)
+
+    # A cheap central warehouse flips the optimum to a central buffer.
+    next(n for n in app.number_input if n.key == "guess_cost_central").set_value(1.0).run()
+    assert not app.exception, [e.value for e in app.exception]
+    assert "keeps a buffer at the central warehouse" in " ".join(
+        i.value for i in app.info)
