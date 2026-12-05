@@ -67,3 +67,39 @@ def test_more_stock_never_lowers_service(net):
 def test_central_safety_days_use_pooled_demand(net):
     s = ge.evaluate_guess(net, {ge.CENTRAL: 1.0})
     assert s.units[ge.CENTRAL] == pytest.approx(net.central_mean)
+
+
+def _with_lead_time_swing(net, supplier=3.0, local=2.0):
+    return replace(net, supplier_lead_time_std=supplier,
+                   locals=tuple(replace(loc, lead_time_std=local) for loc in net.locals))
+
+
+@pytest.mark.parametrize("promise", [0, 7, 14])
+def test_lead_time_swing_round_trips_too(net, promise):
+    swung = _with_lead_time_swing(net)
+    s = ge.at_promise(swung, promise)
+    scored = ge.evaluate_guess(swung, s.safety_days(swung))
+    assert scored.promise == pytest.approx(promise)
+    for v in scored.service.values():
+        assert v == pytest.approx(ge.SERVICE_LEVEL)
+
+
+def test_lead_time_swing_needs_more_stock(net):
+    swung = _with_lead_time_swing(net)
+    for promise in (0, 14):
+        assert ge.at_promise(swung, promise).total_units > ge.at_promise(net, promise).total_units
+    # And the same guess serves worse when deliveries are unreliable.
+    guess = {ge.CENTRAL: 5.0, "Local A": 3.0, "Local B": 5.0, "Local C": 10.0}
+    plain, unreliable = ge.evaluate_guess(net, guess), ge.evaluate_guess(swung, guess)
+    assert all(unreliable.service[n] < plain.service[n] for n in plain.service)
+
+
+def test_lead_time_term_matches_the_textbook_formula(net):
+    """At promise 0 each local covers its own lead time:
+    SS = z * sqrt(L * sigma_d^2 + d^2 * sigma_L^2)."""
+    swung = _with_lead_time_swing(net, supplier=0.0, local=4.0)
+    s = ge.at_promise(swung, 0)
+    for loc in swung.locals:
+        expected = swung.z * (loc.lead_time * loc.daily_std ** 2
+                              + loc.daily_mean ** 2 * 4.0 ** 2) ** 0.5
+        assert s.units[loc.name] == pytest.approx(expected)
