@@ -195,10 +195,21 @@ def optimum(net: GuessNetwork) -> Setting:
     return Setting("Optimum", best.promise, best.units, best.service, best.holding_cost)
 
 
-def rule_of_thumb(net: GuessNetwork) -> Setting:
-    """Every location covers its own lead time at 99 % (planned in isolation)."""
+def single_echelon(net: GuessNetwork) -> Setting:
+    """Single-echelon optimisation (SEIO): every location planned on its own.
+
+    Each location sets the cheapest safety stock that reaches 99 % over its
+    *own* replenishment lead time, as if its supplier always delivered on
+    time: the central warehouse covers the supplier's 14 days, each local
+    warehouse its own link. On this model that is the promise-0 setting --
+    one of the two candidates MEIO compares, so MEIO can never do worse, and
+    the gap is exactly what planning the network as a whole adds.
+    """
     s = at_promise(net, 0)
-    return Setting("Each covers its own lead time", 0.0, s.units, s.service, s.holding_cost)
+    return Setting("Single-echelon (SEIO)", 0.0, s.units, s.service, s.holding_cost)
+
+
+rule_of_thumb = single_echelon   # the earlier name
 
 
 def evaluate_guess(net: GuessNetwork, safety_days: dict[str, float],
@@ -219,17 +230,28 @@ def evaluate_guess(net: GuessNetwork, safety_days: dict[str, float],
     return Setting(label, delay, units, service, _cost(net, units))
 
 
-def comparison(net: GuessNetwork, guess: Setting, best: Setting) -> pd.DataFrame:
-    """One row per location: guess vs optimum."""
-    g_days, b_days = guess.safety_days(net), best.safety_days(net)
+def comparison(net: GuessNetwork, settings: dict[str, Setting]) -> pd.DataFrame:
+    """One row per location and setting: safety days, units, service."""
     rows = []
-    for name in net.names:
+    for label, s in settings.items():
+        days = s.safety_days(net)
+        for name in net.names:
+            rows.append({"setting": label, "location": name, "days": days[name],
+                         "units": s.units[name], "service": s.service.get(name)})
+    return pd.DataFrame(rows)
+
+
+def summary(settings: dict[str, Setting], reference: str) -> pd.DataFrame:
+    """One row per setting: totals, and how much more stock than ``reference``."""
+    ref = settings[reference]
+    rows = []
+    for label, s in settings.items():
         rows.append({
-            "location": name,
-            "guess_days": g_days[name], "optimal_days": b_days[name],
-            "guess_units": guess.units[name], "optimal_units": best.units[name],
-            "guess_service": guess.service.get(name),
-            "optimal_service": best.service.get(name),
+            "setting": label, "units": s.total_units, "holding_cost": s.holding_cost,
+            "min_service": s.min_service,
+            "extra_units": s.total_units - ref.total_units,
+            "extra_share": ((s.total_units - ref.total_units) / s.total_units
+                            if s.total_units > 0 else 0.0),
         })
     return pd.DataFrame(rows)
 

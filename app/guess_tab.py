@@ -15,6 +15,7 @@ import streamlit as st
 from src import guess_example as ge
 
 TEAL, RUST, RED, INK_FAINT, GREY = "#0C6C6D", "#A95D18", "#98301F", "#6D7D84", "#B9C3C7"
+SAND = "#C08A3E"
 REVEAL_KEY = "guess_reveal"
 DEFAULT_GUESS = {ge.CENTRAL: 5.0, "Local A": 3.0, "Local B": 5.0, "Local C": 10.0}
 
@@ -106,27 +107,25 @@ def _network_dot(net: ge.GuessNetwork, s: ge.Setting) -> str:
     return "\n".join(lines)
 
 
-def _bars(net: ge.GuessNetwork, guess: ge.Setting, best: ge.Setting | None):
-    rows = []
-    for setting, label in [(guess, "Your guess"), (best, "Optimum")]:
-        if setting is None:
-            continue
-        for name, d in setting.safety_days(net).items():
-            rows.append({"location": name, "setting": label, "days": d,
-                         "units": setting.units[name]})
-    data = pd.DataFrame(rows)
+GUESS, SEIO, MEIO = "Your guess", "Single-echelon (SEIO)", "Multi-echelon (MEIO)"
+SETTING_COLOURS = {GUESS: GREY, SEIO: SAND, MEIO: TEAL}
+
+
+def _bars(net: ge.GuessNetwork, settings: dict[str, ge.Setting]):
+    data = ge.comparison(net, settings)
+    order = list(settings)
     return alt.Chart(data).mark_bar().encode(
         y=alt.Y("location:N", sort=net.names, title=None),
-        yOffset=alt.YOffset("setting:N", sort=["Your guess", "Optimum"]),
+        yOffset=alt.YOffset("setting:N", sort=order),
         x=alt.X("days:Q", title="Safety days"),
         color=alt.Color("setting:N", title=None,
-                        scale=alt.Scale(domain=["Your guess", "Optimum"],
-                                        range=[GREY, TEAL]),
-                        legend=alt.Legend(orient="top")),
+                        scale=alt.Scale(domain=order,
+                                        range=[SETTING_COLOURS[k] for k in order]),
+                        legend=alt.Legend(orient="top", columns=1, labelLimit=0)),
         tooltip=["location", "setting",
                  alt.Tooltip("days:Q", title="Safety days", format=".1f"),
                  alt.Tooltip("units:Q", title="Units", format=",.0f")],
-    ).properties(height=60 * len(net.names) + 40)
+    ).properties(height=80 * len(net.names) + 40)
 
 
 def _curve(net: ge.GuessNetwork, best: ge.Setting):
@@ -150,13 +149,13 @@ def _curve(net: ge.GuessNetwork, best: ge.Setting):
 def _verdict(net: ge.GuessNetwork, best: ge.Setting) -> str:
     if best.promise == 0:
         return (
-            "**The optimum keeps a buffer at the central warehouse.** It always "
+            "**MEIO keeps a buffer at the central warehouse.** It always "
             "delivers from stock, so each local warehouse only covers its own lead "
             "time. Pooling pays: the central warehouse sees the swings of all "
             "locals added up, and part of them cancel out.")
     longest = max(loc.lead_time for loc in net.locals)
     return (
-        f"**The optimum keeps no buffer at the central warehouse.** It passes "
+        f"**MEIO keeps no buffer at the central warehouse.** It passes "
         f"the supplier's {ge.SUPPLIER_LEAD_TIME} days on, and every local warehouse "
         f"covers its own lead time plus those days. Safety stock grows with the "
         f"square root of the days it covers, so {ge.SUPPLIER_LEAD_TIME} extra days "
@@ -204,52 +203,79 @@ def render(show_sidebar_note: bool = True) -> None:
     else:
         st.success("Every local warehouse reaches 99 % with your guess.")
 
-    st.markdown("##### 4 · The optimum")
-    if not st.toggle("Reveal the optimum", key=REVEAL_KEY):
+    st.markdown("##### 4 · Compare: your guess, single-echelon, multi-echelon")
+    st.markdown(
+        "- **Single-echelon (SEIO):** every location sets the safety stock it needs "
+        "for 99 % over *its own* lead time, as if its supplier always delivered on "
+        "time. Each one is optimal on its own; nobody looks at the whole chain.\n"
+        "- **Multi-echelon (MEIO):** the network is planned as one, and the buffer "
+        "goes where it is cheapest while every local still reaches 99 %.")
+    if not st.toggle("Reveal SEIO and MEIO", key=REVEAL_KEY):
         st.caption("Make your guess first, then flip the switch.")
         return
 
-    saved_units = guess.total_units - best.total_units
-    saved_cost = guess.holding_cost - best.holding_cost
+    seio = ge.single_echelon(net)
+    settings = {GUESS: guess, SEIO: seio, MEIO: best}
+
+    def saving(other: ge.Setting) -> tuple[float, float]:
+        diff = other.total_units - best.total_units
+        return diff, (diff / other.total_units if other.total_units > 0 else 0.0)
+
+    vs_guess, vs_guess_share = saving(guess)
+    vs_seio, vs_seio_share = saving(seio)
     a, b, c = st.columns(3)
-    a.metric("Optimal safety stock", f"{best.total_units:,.0f} units",
-             delta=f"{-saved_units:+,.0f} units vs your guess", delta_color="inverse")
-    b.metric("Optimal holding cost per year", f"€{best.holding_cost:,.0f}",
-             delta=f"{-saved_cost:+,.0f} € vs your guess", delta_color="inverse")
-    share = saved_units / guess.total_units if guess.total_units > 0 else 0.0
-    c.metric("Stock you could save", f"{max(saved_units, 0):,.0f} units",
-             delta=f"{share:.0%} of your guess" if saved_units > 0 else None)
-    if saved_units < 0 and not short:
-        st.caption("Your guess holds less stock than the optimum and still reaches "
-                   "99 %? Only if it puts it in a cheaper place; compare the euros.")
-    elif saved_units < 0:
-        st.caption("Your guess holds less stock than the optimum — and pays for it "
-                   "with the service shortfall above.")
+    a.metric("MEIO safety stock", f"{best.total_units:,.0f} units",
+             help=f"€{best.holding_cost:,.0f} holding cost per year, 99 % at every local.")
+    b.metric("MEIO saves vs your guess", f"{vs_guess:,.0f} units",
+             delta=f"{vs_guess_share:.0%} of your guess" if vs_guess > 0.5 else None)
+    c.metric("MEIO saves vs SEIO", f"{vs_seio:,.0f} units",
+             delta=f"{vs_seio_share:.0%} of SEIO" if vs_seio > 0.5 else None)
+
+    totals = ge.summary(settings, MEIO)
+    st.dataframe(
+        totals.drop(columns="extra_share").rename(columns={
+            "setting": "Setting", "units": "Safety stock (units)",
+            "holding_cost": "Holding cost (€/year)", "min_service": "Lowest service",
+            "extra_units": "More stock than MEIO"}),
+        hide_index=True, width="stretch",
+        column_config={
+            "Safety stock (units)": st.column_config.NumberColumn(format="%.0f"),
+            "Holding cost (€/year)": st.column_config.NumberColumn(format="€%.0f"),
+            "Lowest service": st.column_config.NumberColumn(format="percent"),
+            "More stock than MEIO": st.column_config.NumberColumn(format="%+.0f"),
+        })
+
+    if vs_seio <= 0.5:
+        st.caption(
+            "Here MEIO agrees with SEIO: the cheapest network setting is that every "
+            "location covers its own lead time. Raise the central holding cost or "
+            "the local lead times and watch them part.")
+    if vs_guess < -0.5 and short:
+        st.caption("Your guess holds less stock than MEIO — and pays for it with the "
+                   "service shortfall above.")
 
     pic, bars = st.columns([3, 2])
     with pic:
-        st.markdown("**The optimum in the network**")
+        st.markdown("**MEIO in the network**")
         st.graphviz_chart(_network_dot(net, best), width="stretch")
     with bars:
         st.markdown("**Safety days per location**")
-        st.altair_chart(_bars(net, guess, best), width="stretch")
+        st.altair_chart(_bars(net, settings), width="stretch")
 
-    table = ge.comparison(net, guess, best)
-    for col in ("guess_service", "optimal_service"):
-        table[col] = table[col].map(lambda v: "–" if v is None or pd.isna(v) else f"{v:.1%}")
+    long = ge.comparison(net, settings)
+    short_name = {GUESS: "Your", SEIO: "SEIO", MEIO: "MEIO"}
+    wide = long.assign(setting=long.setting.map(short_name)).pivot(
+        index="location", columns="setting", values=["days", "units"])
+    wide.columns = [f"{who} {what}" for what, who in wide.columns]
+    cols = [f"{w} {m}" for m in ("days", "units") for w in ("Your", "SEIO", "MEIO")]
+    wide = wide.reindex(net.names)[cols]
+    wide["Your service"] = [("–" if guess.service.get(n) is None
+                             else f"{guess.service[n]:.1%}") for n in wide.index]
     st.dataframe(
-        table.rename(columns={
-            "location": "Location", "guess_days": "Your days",
-            "optimal_days": "Optimal days", "guess_units": "Your units",
-            "optimal_units": "Optimal units", "guess_service": "Your service",
-            "optimal_service": "Optimal service"}),
+        wide.reset_index().rename(columns={"location": "Location"}),
         hide_index=True, width="stretch",
-        column_config={
-            "Your days": st.column_config.NumberColumn(format="%.1f"),
-            "Optimal days": st.column_config.NumberColumn(format="%.1f"),
-            "Your units": st.column_config.NumberColumn(format="%.0f"),
-            "Optimal units": st.column_config.NumberColumn(format="%.0f"),
-        })
+        column_config={c: st.column_config.NumberColumn(
+            format="%.1f" if c.endswith("days") else "%.0f") for c in cols})
 
     st.info(_verdict(net, best))
 
