@@ -40,7 +40,7 @@ def app():
 def test_the_page_renders(app):
     assert not app.exception, [e.value for e in app.exception]
     assert [t.label for t in app.tabs] == [
-        "Try it: guess the safety days", "Start here: the idea in 2 minutes", "Next: a simple network", "Scenario",
+        "Try it: guess the safety days", "How do SEIO and MEIO work?", "Start here: the idea in 2 minutes", "Next: a simple network", "Scenario",
         "What money can't buy", "What is MEIO?"]
 
 
@@ -197,7 +197,8 @@ def test_view_guess_shows_only_the_guess_tab():
     at.query_params["view"] = "guess"
     at.run()
     assert not at.exception, [e.value for e in at.exception]
-    assert len(at.tabs) == 0
+    assert [t.label for t in at.tabs] == [
+        "Try it: guess the safety days", "How does it work?"]
     assert len(at.sidebar.slider) == 0
     assert "Your safety stock" in _metrics(at)
 
@@ -209,3 +210,15 @@ def test_lead_time_swing_raises_the_optimum():
     next(n for n in at.number_input if n.key == "guess_ltstd_local_c").set_value(10.0).run()
     assert not at.exception, [e.value for e in at.exception]
     assert _metrics(at)["MEIO safety stock"] != before
+
+
+def test_the_how_tab_walks_through_seio_and_meio():
+    at = _run()
+    text = " ".join(m.value for m in at.markdown)
+    assert "Step 3 · SEIO" in text and "Step 4 · MEIO" in text
+    successes = " ".join(x.value for x in at.success)
+    assert "MEIO picks **option B**" in successes          # one store
+    assert "MEIO picks option A, the same as SEIO" in successes   # four stores
+    next(sl for sl in at.slider if sl.key == "how_stores").set_value(2).run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert "MEIO picks option B and saves" in " ".join(x.value for x in at.success)

@@ -5,6 +5,7 @@ A deployed link a prospect can open, which a .pbix is not. Six tabs:
   -. the simplest hands-on version: type in safety days for a central
      warehouse and three local warehouses, then compare with the optimum
      (`guess_tab.py`)
+  -. how SEIO and MEIO decide, step by step (`how_tab.py`)
   0. the idea in two minutes: one DC, a few stores, a handful of sliders,
      showing where safety stock sits and what pooling does (`intro_tab.py`)
   1. a five-node teaching network: pick an objective (inventory, cost or
@@ -34,7 +35,7 @@ if str(ROOT) not in sys.path:
 
 from src import config as cfg  # noqa: E402
 from src import scenario as sc  # noqa: E402
-from app import guess_tab, intro_tab, learning_tab  # noqa: E402
+from app import guess_tab, how_tab, intro_tab, learning_tab  # noqa: E402
 
 TEAL, RUST, SAND = "#0C6C6D", "#A95D18", "#C08A3E"
 RED, INK_FAINT = "#98301F", "#6D7D84"
@@ -282,8 +283,13 @@ def tab_ceiling(ceiling: pd.DataFrame):
 
 
 def main_guess_only() -> None:
-    """Only the guess tab, without the NordBev sidebar or the other tabs."""
-    guess_tab.render(show_sidebar_note=False)
+    """The guess tab and its explainer, without the NordBev sidebar or the
+    other tabs."""
+    try_it, how = st.tabs(["Try it: guess the safety days", "How does it work?"])
+    with try_it:
+        guess_tab.render(show_sidebar_note=False)
+    with how:
+        how_tab.render()
     st.caption(f"[The full app, with more examples]({FULL_APP}) · "
                f"[Code and case study]({REPO})")
 
@@ -307,12 +313,14 @@ def main() -> None:
     )
 
     scenario = _sidebar()
-    guess, intro, learn, explore, ceiling_tab, explainer = st.tabs(
-        ["Try it: guess the safety days", "Start here: the idea in 2 minutes", "Next: a simple network",
+    guess, how, intro, learn, explore, ceiling_tab, explainer = st.tabs(
+        ["Try it: guess the safety days", "How do SEIO and MEIO work?", "Start here: the idea in 2 minutes", "Next: a simple network",
          "Scenario", "What money can't buy", "What is MEIO?"])
 
     with guess:
         guess_tab.render()
+    with how:
+        how_tab.render()
     with intro:
         intro_tab.render()
     with learn:
