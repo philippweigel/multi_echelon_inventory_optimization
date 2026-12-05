@@ -182,12 +182,12 @@ def test_the_guess_tab_scores_a_guess_and_reveals_the_optimum():
     metrics = _metrics(app)
     assert metrics["MEIO safety stock"] == "1,086 units"
     assert metrics["MEIO saves vs SEIO"] == "111 units"
-    assert "keeps no buffer at the central warehouse" in " ".join(i.value for i in app.info)
+    assert "Keep no buffer at the central warehouse" in " ".join(i.value for i in app.info)
 
     # A cheap central warehouse flips the optimum to a central buffer.
     next(n for n in app.number_input if n.key == "guess_cost_central").set_value(1.0).run()
     assert not app.exception, [e.value for e in app.exception]
-    assert "keeps a buffer at the central warehouse" in " ".join(
+    assert "Keep a buffer at the central warehouse" in " ".join(
         i.value for i in app.info)
 
 
