@@ -103,3 +103,28 @@ def test_lead_time_term_matches_the_textbook_formula(net):
         expected = swung.z * (loc.lead_time * loc.daily_std ** 2
                               + loc.daily_mean ** 2 * 4.0 ** 2) ** 0.5
         assert s.units[loc.name] == pytest.approx(expected)
+
+
+def test_single_echelon_covers_each_own_lead_time(net):
+    seio = ge.single_echelon(net)
+    assert seio.units[ge.CENTRAL] == pytest.approx(
+        net.z * net.central_std * ge.SUPPLIER_LEAD_TIME ** 0.5)
+    for loc in net.locals:
+        assert seio.units[loc.name] == pytest.approx(
+            net.z * loc.daily_std * loc.lead_time ** 0.5)
+    assert all(v == pytest.approx(ge.SERVICE_LEVEL) for v in seio.service.values())
+
+
+def test_meio_never_does_worse_than_seio(net):
+    for change in ({}, {"central_holding_cost": 1.0}, {"local_holding_cost": 10.0}):
+        n = replace(net, **change)
+        assert ge.optimum(n).holding_cost <= ge.single_echelon(n).holding_cost + 1e-9
+
+
+def test_summary_measures_against_the_reference(net):
+    settings = {"SEIO": ge.single_echelon(net), "MEIO": ge.optimum(net)}
+    table = ge.summary(settings, "MEIO").set_index("setting")
+    assert table.loc["MEIO", "extra_units"] == 0
+    assert table.loc["SEIO", "extra_units"] == pytest.approx(
+        settings["SEIO"].total_units - settings["MEIO"].total_units)
+    assert len(ge.comparison(net, settings)) == 2 * len(net.names)

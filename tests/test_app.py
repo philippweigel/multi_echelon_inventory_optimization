@@ -172,7 +172,7 @@ def test_the_guess_tab_scores_a_guess_and_reveals_the_optimum():
     optimum has to show what it would save."""
     app = _run()
     assert not app.exception, [e.value for e in app.exception]
-    assert "Optimal safety stock" not in _metrics(app)
+    assert "MEIO safety stock" not in _metrics(app)
 
     # The default guess leaves Local C (90-day lead time) short of 99 %.
     assert any("Local C" in w.value for w in app.warning)
@@ -180,8 +180,9 @@ def test_the_guess_tab_scores_a_guess_and_reveals_the_optimum():
     next(t for t in app.toggle if t.key == "guess_reveal").set_value(True).run()
     assert not app.exception, [e.value for e in app.exception]
     metrics = _metrics(app)
-    assert metrics["Optimal safety stock"] == "1,086 units"
-    assert "no buffer at the central warehouse" in " ".join(i.value for i in app.info)
+    assert metrics["MEIO safety stock"] == "1,086 units"
+    assert metrics["MEIO saves vs SEIO"] == "111 units"
+    assert "keeps no buffer at the central warehouse" in " ".join(i.value for i in app.info)
 
     # A cheap central warehouse flips the optimum to a central buffer.
     next(n for n in app.number_input if n.key == "guess_cost_central").set_value(1.0).run()
@@ -204,7 +205,7 @@ def test_view_guess_shows_only_the_guess_tab():
 def test_lead_time_swing_raises_the_optimum():
     at = _run()
     next(t for t in at.toggle if t.key == "guess_reveal").set_value(True).run()
-    before = _metrics(at)["Optimal safety stock"]
+    before = _metrics(at)["MEIO safety stock"]
     next(n for n in at.number_input if n.key == "guess_ltstd_local_c").set_value(10.0).run()
     assert not at.exception, [e.value for e in at.exception]
-    assert _metrics(at)["Optimal safety stock"] != before
+    assert _metrics(at)["MEIO safety stock"] != before
