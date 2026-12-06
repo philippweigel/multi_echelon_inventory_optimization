@@ -174,14 +174,31 @@ def render() -> None:
         st.graphviz_chart(_chain_dot(n), width="stretch")
     with chart:
         st.altair_chart(_stores_chart(n), width="stretch")
+    sw = hx.DAILY_SWING
+    terms = " + ".join([f"{sw:.0f}²"] * n) if n <= 4 else f"{n} × {sw:.0f}²"
+    st.markdown(f"**The formulas, with {n} store{'s' if n > 1 else ''}:**")
     st.markdown(
-        f"With **{n} store{'s' if n > 1 else ''}**, the central warehouse sees a swing of "
-        f"√{n} × {hx.DAILY_SWING:.0f} = {hx.pooled_swing(n):.0f} instead of "
-        f"{n * hx.DAILY_SWING:.0f}.\n\n"
-        f"- Option A (= SEIO): {a.central_units:,.0f} central + {n} × "
-        f"{a.per_store_units:,.0f} in the stores = **{a.total_units:,.0f} units**\n"
-        f"- Option B: {n} × {b.per_store_units:,.0f} in the stores = "
-        f"**{b.total_units:,.0f} units**")
+        "1. **Swing the central warehouse sees.** Swings are not simply added up; "
+        "their *squares* are, and then the square root is taken:")
+    st.latex(r"\sigma_{central} = \sqrt{\sigma_A^2 + \sigma_B^2 + \dots}"
+             r"\;=\;\sqrt{n}\times\sigma_{store}\quad\text{(identical stores)}")
+    st.markdown(
+        f"   = √({terms}) = √{n} × {sw:.0f} = **{hx.pooled_swing(n):.0f} units/day** "
+        f"(instead of {n} × {sw:.0f} = {n * sw:.0f} if nothing cancelled).")
+    st.markdown("2. **Safety stock at each place**, with the one rule from Step 2:")
+    st.latex(r"SS = z \times \sigma \times \sqrt{\text{days to cover}}")
+    st.markdown(
+        f"| | Central warehouse | Each store | Total |\n|---|---|---|---|\n"
+        f"| **Option A (= SEIO)** | {hx.z():.2f} × {hx.pooled_swing(n):.0f} × "
+        f"√{hx.SUPPLIER_DAYS} = {a.central_units:,.0f} | {hx.z():.2f} × {sw:.0f} × "
+        f"√{hx.STORE_DAYS} = {a.per_store_units:,.0f} | {a.central_units:,.0f} + {n} × "
+        f"{a.per_store_units:,.0f} = **{a.total_units:,.0f}** |\n"
+        f"| **Option B** | 0 | {hx.z():.2f} × {sw:.0f} × √{b.store_days} = "
+        f"{b.per_store_units:,.0f} | {n} × {b.per_store_units:,.0f} = "
+        f"**{b.total_units:,.0f}** |")
+    st.caption("Only the central warehouse benefits from sharing: it is the one "
+               "place that sees all stores' sales together. Each store still has "
+               "its own full swing.")
     if best.central_days == 0:
         st.success(f"MEIO picks option B and saves {a.total_units - b.total_units:,.0f} "
                    "units against SEIO: splitting costs more than sharing saves.")
