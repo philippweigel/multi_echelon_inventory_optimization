@@ -220,6 +220,17 @@ assumptions rather than taking these on trust. It runs in the browser at
 streamlit run app/streamlit_app.py
 ```
 
+**Want to play first? The tab "Game: Monte Carlo placement"** (or
+[`?view=game`](https://nordbev-meio.streamlit.app/?view=game) on its own) asks
+you to guess how much of a 1,200-unit safety stock budget belongs in the
+central warehouse. A Monte Carlo simulation then tries every split over the
+central warehouse and three local warehouses (lead times 14, then 3, 14 and 30
+days; 99% target), on the same random demand, and shows the best one next to
+your guess and next to common practice, where every site buffers for itself.
+A plain-language explanation of *why* comes from Claude when
+`ANTHROPIC_API_KEY` is set in the app's secrets, and from a fixed template
+otherwise.
+
 **New to the method? Open the first tab, "Start here: the idea in 2 minutes".**
 One DC and a few identical stores, a handful of sliders (number of stores,
 demand swing, how much the stores move together, lead times, service level) and

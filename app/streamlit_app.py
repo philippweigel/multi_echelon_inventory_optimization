@@ -1,10 +1,13 @@
 """NordBev scenario explorer.
 
-A deployed link a prospect can open, which a .pbix is not. Six tabs:
+A deployed link a prospect can open, which a .pbix is not. The tabs:
 
   -. the simplest hands-on version: type in safety days for a central
      warehouse and three local warehouses, then compare with the optimum
      (`guess_tab.py`)
+  -. a game: guess how much of a safety stock budget belongs in the central
+     warehouse, then a Monte Carlo simulation tries every split and explains
+     the answer (`mc_game_tab.py`)
   -. how SEIO and MEIO decide, step by step (`how_tab.py`)
   0. the idea in two minutes: one DC, a few stores, a handful of sliders,
      showing where safety stock sits and what pooling does (`intro_tab.py`)
@@ -35,7 +38,7 @@ if str(ROOT) not in sys.path:
 
 from src import config as cfg  # noqa: E402
 from src import scenario as sc  # noqa: E402
-from app import guess_tab, how_tab, intro_tab, learning_tab  # noqa: E402
+from app import guess_tab, how_tab, intro_tab, learning_tab, mc_game_tab  # noqa: E402
 
 TEAL, RUST, SAND = "#0C6C6D", "#A95D18", "#C08A3E"
 RED, INK_FAINT = "#98301F", "#6D7D84"
@@ -48,10 +51,13 @@ FULL_APP = "./"   # the same page without the query parameter
 # `?view=guess` shows only the "guess the safety days" tab: a clean link to
 # hand to someone as a first example. Without it, the full app.
 GUESS_ONLY = st.query_params.get("view") == "guess"
+# `?view=game` shows only the Monte Carlo placement game.
+GAME_ONLY = st.query_params.get("view") == "game"
 
 st.set_page_config(page_title="NordBev inventory scenarios",
                    page_icon="📦", layout="wide",
-                   initial_sidebar_state="collapsed" if GUESS_ONLY else "auto")
+                   initial_sidebar_state="collapsed" if GUESS_ONLY or GAME_ONLY
+                   else "auto")
 
 
 @st.cache_data
@@ -294,9 +300,19 @@ def main_guess_only() -> None:
                f"[Code and case study]({REPO})")
 
 
+def main_game_only() -> None:
+    """The Monte Carlo game on its own, as a link to hand to someone."""
+    mc_game_tab.render()
+    st.caption(f"[The full app, with more examples]({FULL_APP}) · "
+               f"[Code and case study]({REPO})")
+
+
 def main() -> None:
     if GUESS_ONLY:
         main_guess_only()
+        return
+    if GAME_ONLY:
+        main_game_only()
         return
     nodes, sweep, ceiling = _nodes(), _sweep(), _ceiling()
 
@@ -313,12 +329,15 @@ def main() -> None:
     )
 
     scenario = _sidebar()
-    guess, how, intro, learn, explore, ceiling_tab, explainer = st.tabs(
-        ["Try it: guess the safety days", "How do SEIO and MEIO work?", "Start here: the idea in 2 minutes", "Next: a simple network",
+    guess, game, how, intro, learn, explore, ceiling_tab, explainer = st.tabs(
+        ["Try it: guess the safety days", "Game: Monte Carlo placement",
+         "How do SEIO and MEIO work?", "Start here: the idea in 2 minutes", "Next: a simple network",
          "Scenario", "What money can't buy", "What is MEIO?"])
 
     with guess:
         guess_tab.render()
+    with game:
+        mc_game_tab.render()
     with how:
         how_tab.render()
     with intro:

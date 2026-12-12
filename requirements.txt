@@ -10,3 +10,7 @@ matplotlib>=3.8
 # Scenario explorer
 streamlit>=1.50
 altair>=5.3
+
+# Optional: lets the game tab ask Claude for its explanation when
+# ANTHROPIC_API_KEY is set; without a key the tab uses a template.
+anthropic>=0.40
