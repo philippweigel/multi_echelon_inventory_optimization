@@ -40,7 +40,8 @@ def app():
 def test_the_page_renders(app):
     assert not app.exception, [e.value for e in app.exception]
     assert [t.label for t in app.tabs] == [
-        "Try it: guess the safety days", "How do SEIO and MEIO work?", "Start here: the idea in 2 minutes", "Next: a simple network", "Scenario",
+        "Try it: guess the safety days", "Game: Monte Carlo placement",
+        "How do SEIO and MEIO work?", "Start here: the idea in 2 minutes", "Next: a simple network", "Scenario",
         "What money can't buy", "What is MEIO?"]
 
 
@@ -222,3 +223,17 @@ def test_the_how_tab_walks_through_seio_and_meio():
     next(sl for sl in at.slider if sl.key == "how_stores").set_value(2).run()
     assert not at.exception, [e.value for e in at.exception]
     assert "MEIO picks option B and saves" in " ".join(x.value for x in at.success)
+
+
+def test_the_game_reveals_an_answer_and_an_explanation():
+    """Locking in a guess runs the whole grid and explains it, with no API key."""
+    app = AppTest.from_file(APP, default_timeout=TIMEOUT)
+    app.query_params["view"] = "game"
+    app.run()
+    assert not app.exception, [e.value for e in app.exception]
+    app.button(key="mc_reveal").click().run()
+    assert not app.exception, [e.value for e in app.exception]
+    text = " ".join(m.value for m in app.markdown)
+    assert "of the safety stock" in text
+    assert "central warehouse" in text
+    assert "Common practice holds" in _metrics(app)
